@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+requirements-lock.txt
+
+# original material shared by BMSIT (kept locally, not published)
+*.docx
+*.pptx
+*.zip

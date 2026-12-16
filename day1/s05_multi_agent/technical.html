@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Systems</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / Session 05 · Technical reference · <a href="present.html">▶ Present this session</a></nav>
+<div class="kicker">Session 05 · 2:00–3:00 · 60 min</div>
+<h1>Multi-Agent Systems: AI Agents Working Together</h1>
+<p class="lede">Goal: students design Research, Coding and Testing roles, pass work between them with clear hand-offs, and know when multiple agents are worth the extra cost.</p>
+
+<section class="prep">
+<h2>Before this session</h2>
+<div class="fact"><b>This folder is self-contained:</b> <code>campusiq/</code>, <code>sessions/</code>, <code>data/</code>, <code>tests/</code>, <code>requirements.txt</code>, <code>requirements-ai.txt</code> and a <code>README.md</code>. Commands on this page run from <b>this folder</b>:
+<pre><code>cd s05_multi_agent
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate      <span class="c"># or reuse the existing .venv</span>
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v</code></pre></div>
+<h3>Student prerequisites</h3>
+<ul>
+  <li>Sessions 1–4, especially "the model suggests, the program decides".</li>
+  <li>What a <b>unit test</b> is and how to run <code>python -m unittest</code>. Show <code>tests/test_core.py</code> for 2 minutes if new.</li>
+  <li>Test-case thinking: normal, boundary, invalid, missing data.</li>
+  <li>f-strings and passing one function's output into another.</li>
+</ul>
+<h3>Libraries</h3>
+<div class="table-wrap"><table>
+<tr><th>Package / module</th><th>Used for</th><th>Mode</th></tr>
+<tr><td><code>langchain-groq</code></td><td>Three sequential <code>llm.invoke</code> calls (one per role)</td><td>online</td></tr>
+<tr><td><code>unittest</code> (stdlib)</td><td>Running the real tests during human review</td><td>both</td></tr>
+<tr><td><code>campusiq.tools.search_course</code></td><td>Grounds the research role in catalogue data</td><td>both</td></tr>
+</table></div>
+<p>No new installs. No multi-agent framework (CrewAI, AutoGen, LangGraph) is used, on purpose. Mention them as names to look up later.</p>
+<h3>Trainer prep</h3>
+<ul>
+  <li>Run <code>python -m sessions.s05_multi_agent</code> online once and <b>save the output</b>. Three LLM calls per run × 15 teams gets close to free-tier rate limits.</li>
+  <li>Print or project the role cards (Researcher / Coder / Tester) for the warm-up role-play.</li>
+  <li>Write the reviewer checklist from section 6 on the board.</li>
+  <li>Post-lunch slot: start on time, with no code in the first 5 minutes.</li>
+</ul>
+<h3>Student prep</h3>
+<ul><li>A scratch file open (<code>scratch_recommend.py</code>) to paste and run the coding role's output.</li></ul>
+</section>
+
+<h2>Run sheet</h2>
+<ol class="timeline">
+  <li><b>0–10 min</b><span>Why split into roles? The project-team analogy; trade-offs</span></li>
+  <li><b>10–30 min</b><span>Walk through <code>team.py</code>; run the team</span></li>
+  <li><b>30–50 min</b><span>Lab: teams act as the human reviewer of the agents' output</span></li>
+  <li><b>50–60 min</b><span>Discussion: what would you accept? Set up for the challenge</span></li>
+</ol>
+<div class="note">Post-lunch slot, so energy is low. Start with the role-play below to get people moving before showing any code.</div>
+
+<h2>1. Warm-up role-play (5 min)</h2>
+<p>Pick three students. Give them one requirement: <i>"Recommend learning resources for a selected course."</i></p>
+<ul>
+  <li><b>Researcher</b>: may only read <code>data/courses.json</code>. Writes 3 acceptance criteria on the board.</li>
+  <li><b>Coder</b>: may only read the researcher's criteria. Writes a function signature and logic in pseudocode.</li>
+  <li><b>Tester</b>: may only read the criteria and the code. Lists 4 test cases.</li>
+</ul>
+<p>Then ask the class to be the <b>human reviewer</b>: what's missing or wrong? This is exactly what the code does, with LLM calls instead of students.</p>
+
+<h2>2. Why multiple agents?</h2>
+<div class="grid">
+  <div class="card"><h3>Specialization</h3><p>A narrow role with a narrow prompt does its job better than one prompt that does everything.</p></div>
+  <div class="card"><h3>Separation</h3><p>The tester didn't write the code, so it's less likely to share the coder's blind spots.</p></div>
+  <div class="card"><h3>Trade-offs</h3><p>3× the model calls means 3× the cost and wait time, plus hand-off errors. Use it only when worth it.</p></div>
+</div>
+<div class="say">It's like a college project team. One person reads the papers, one writes the code, one tests it. It works because each person has a clear job and passes a clear document to the next. It falls apart when the researcher sends a vague WhatsApp message and the coder guesses the rest. Agents fail the same way.</div>
+<p><b>Design principle:</b> each role gets a narrow task, only the tools it needs, and a clear <b>output contract</b> (what exactly it hands over).</p>
+
+<h2>3. The pipeline</h2>
+<div class="flow" data-scenario='[
+ {"i":0,"l":"Research · sees","t":"Context = <b>[requirement]</b> + <b>[catalogue facts from search_course(&#39;AI&#39;)]</b>. Nothing else."},
+ {"i":0,"l":"Research · hands over","t":"Spec: acceptance criteria (return resources for a known course; error for unknown/empty), assumptions, sources."},
+ {"i":1,"l":"Coding · sees","t":"Context = <b>[spec]</b> only. It never sees the raw requirement, so if research missed something, coding will too."},
+ {"i":1,"l":"Coding · hands over","t":"Proposed Python (text). <b>Not executed.</b>"},
+ {"i":2,"l":"Testing · sees","t":"Context = <b>[spec] + [code]</b>. Independent of how the code was reasoned, so it can catch blind spots."},
+ {"i":2,"l":"Testing · hands over","t":"Suggested test cases + gaps. Marked as <b>suggested</b>, not run."},
+ {"i":3,"l":"Human · sees everything","t":"Reads all three, copies code to a scratch file, <b>runs</b> it with AI / Astrology / empty, runs <code>python -m unittest</code>. Only then: accept, edit or reject. Status stays <code>human_review_required</code> until this step."}
+]'><span data-d="Input: requirement + approved data. Output contract: facts, sources, assumptions, acceptance criteria. Must not invent facts.">Research agent</span><i>›</i><span data-d="Input: the research spec. Output: proposed Python + explanation. Must not execute anything.">Coding agent</span><i>›</i><span data-d="Input: spec + proposed code. Output: normal / boundary / missing-data / invalid tests and gaps. Must not claim tests were run.">Testing agent</span><i>›</i><span class="human" data-d="Input: all three. Output: accept / reject / edit, after running the code and tests.">Human review</span></div>
+<p>▶ Play shows what each role <b>can see</b> (its context) and what it hands on. The key insight: each role only knows what the previous one wrote down.</p>
+<div class="table-wrap"><table>
+<tr><th>Role</th><th>Input</th><th>Output contract</th><th>Must not</th></tr>
+<tr><td>Research</td><td>Requirement + approved data</td><td>Facts, sources, assumptions, acceptance criteria</td><td>Invent facts</td></tr>
+<tr><td>Coding</td><td>Research spec</td><td>Proposed Python + explanation</td><td>Execute anything</td></tr>
+<tr><td>Testing</td><td>Spec + proposed code</td><td>Normal, boundary, missing-data, invalid tests; gaps</td><td>Claim tests were run</td></tr>
+<tr><td>Human</td><td>All three</td><td>Accept / reject / edit</td><td>Accept without running tests</td></tr>
+</table></div>
+
+<h2>4. The code (<code>campusiq/team.py</code>)</h2>
+<pre><code>def run_team(requirement):
+    facts = search_course('AI')                     <span class="c"># research is grounded in real data</span>
+    llm = model()
+    research = llm.invoke(f'Research agent: write acceptance criteria and assumptions. '
+                          f'Requirement: {requirement}. Sample facts: {facts}').content
+    coding = llm.invoke(f'Coding agent: propose Python code only; do not execute. '
+                        f'Specification: {research}').content
+    testing = llm.invoke(f'Testing agent: propose tests, do not claim execution. '
+                         f'Spec: {research}\nCode: {coding}').content
+    return {'research': research, 'coding': coding, 'testing': testing,
+            'status': 'human_review_required'}</code></pre>
+<p>Point out to students:</p>
+<ol>
+  <li>It's <b>three calls to the same model</b> with different instructions. A "role" here is a prompt plus what input it's allowed to see.</li>
+  <li><b>Shared context = passing strings forward.</b> The coder sees the research. The tester sees both. Nothing else is shared.</li>
+  <li><b>Sequential</b>, not parallel or autonomous. Simple and easy to debug.</li>
+  <li>The final status is always <code>human_review_required</code>. The pipeline can't mark its own work done.</li>
+  <li>"Do not execute" and "do not claim execution": generated code is <b>never run automatically</b>.</li>
+</ol>
+<div class="note">Be honest with students: this is a <i>role-separated LLM workflow</i>, not autonomous agents editing a repository. Real systems add tool access per role, sandboxed test execution, and validated hand-off formats (e.g. the researcher must return JSON with <code>criteria: list[str]</code>). Mention these as "next level", not as missing pieces.</div>
+
+<h2>5. Run it</h2>
+<pre><code>python -m sessions.s05_multi_agent</code></pre>
+<p>Offline (scripted, no LLM):</p>
+<pre><code>{
+  "research": "Illustrative specification: use catalogue resources and reject unknown courses.
+               Evidence: {'name': 'Artificial Intelligence', 'aliases': ['AI', 'AI elective'],
+               'minimum': 60, 'resources': ['Python functions', 'NumPy', 'Linear algebra']}",
+  "coding": "Proposed implementation: call search_course(name), return resources or an error.",
+  "testing": "Suggested cases: AI alias, unknown course, empty input. Tests not executed by this role.",
+  "status": "human_review_required (scripted offline demo)"
+}</code></pre>
+<p>Online mode gives real LLM output for each role. Run it on the projector and read each section aloud.</p>
+
+<h2>6. Lab: you are the human reviewer (20 min)</h2>
+<p>Requirement: <b>a course recommendation feature based on prerequisite knowledge.</b></p>
+<ol>
+  <li><b>Research:</b> run the team (or use the Streamlit "Multi-agent team" page). Check whether every fact in the spec traces back to <code>courses.json</code> or <code>policy.pdf</code>. Circle anything invented.</li>
+  <li><b>Coding:</b> copy the proposed function into a scratch file. Does it reuse <code>search_course</code>, or reinvent lookup?</li>
+  <li><b>Testing:</b> are there normal, boundary, missing-data and invalid-input cases? Which are missing?</li>
+  <li><b>Review:</b> actually run the code with 3 inputs: <code>"AI"</code>, <code>"Astrology"</code>, <code>""</code>. Did it behave as the tester claimed?</li>
+</ol>
+<p>Reference behaviour to compare against:</p>
+<pre><code>&gt;&gt;&gt; from campusiq.tools import search_course
+&gt;&gt;&gt; search_course('AI')['resources']
+['Python functions', 'NumPy', 'Linear algebra']
+&gt;&gt;&gt; search_course('Astrology')
+{'error': 'Course not found'}
+&gt;&gt;&gt; search_course('')
+{'error': 'Course not found'}</code></pre>
+<p>Finally, run the real test suite. Suggested tests aren't evidence; executed tests are:</p>
+<pre><code>python -m unittest discover -s tests -v</code></pre>
+
+<h2>7. Discussion</h2>
+<details><summary>When is one agent better than three?</summary><p>When the task is small, when latency matters (a chat reply), or when the roles would just repeat each other. A single well-prompted call is often enough. Multi-agent pays off for long tasks where checking is separate from doing.</p></details>
+<details><summary>What goes wrong in hand-offs?</summary><p>The researcher assumes something and doesn't flag it, so the coder builds on it and the tester tests the wrong thing. Fix: make every role list its assumptions explicitly, and use structured outputs.</p></details>
+<details><summary>Why can't the testing agent just run the tests itself?</summary><p>It could, given a tool and a sandbox. Running untrusted generated code on your laptop without a sandbox is dangerous (it could delete files or leak keys). So in this lab the human runs the tests.</p></details>
+
+<h2>Misconceptions to correct</h2>
+<div class="myth"><b>Myth:</b> "More agents = smarter system."<br><b>Reality:</b> More agents = more calls, more cost, more places to go wrong. Add a role only when it does a distinct job.</div>
+<div class="myth"><b>Myth:</b> "The testing agent said all tests pass."<br><b>Reality:</b> It suggested tests. It didn't run them. "Suggested" and "executed" aren't the same.</div>
+<div class="myth"><b>Myth:</b> "Agents talk to each other freely."<br><b>Reality:</b> Here they only see what our code passes forward. Shared context is something you design.</div>
+
+<h2>Exit check</h2>
+<ol>
+  <li>Name the three roles and what each hands over.</li>
+  <li>Give one reason to <i>not</i> use multiple agents.</li>
+  <li>What's the difference between a suggested test and an executed test?</li>
+</ol>
+
+<footer class="pager"><a href="../s04_campusiq_workflows/technical.html">← Session 04</a><a href="../s06_mini_challenge/technical.html">Session 06: Challenge →</a></footer>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

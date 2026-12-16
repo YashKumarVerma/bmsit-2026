@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 Teaching Guide</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="kicker">AI-Powered Software Engineering · Day 1</div>
+<h1>Build Intelligent Applications</h1>
+<p class="lede">Teaching notes for 3rd-semester students. All six sessions build one project, <b>CampusIQ</b>, a campus assistant that answers questions from documents, takes controlled actions and gets help from several AI roles.</p>
+
+<div class="say">Today we're not learning how to make AI write code for us. We're learning to build software that has AI <i>inside</i> it. By 4 PM your team will have a campus assistant that reads college documents, answers with sources, checks eligibility and drafts support tickets. It can't submit anything until a human says yes.</div>
+
+<h2>How to use this</h2>
+<div class="grid">
+  <div class="card"><h3>▶ Present</h3><p>Slide deck with presenter notes for each slide: timing, what to <b>say</b>, what to <b>do</b>, what to <b>ask</b>, what to <b>watch</b> for, and the transition to the next slide. Live widgets are embedded in the slides.</p></div>
+  <div class="card"><h3>Technical notes</h3><p>Prerequisites, libraries, trainer prep, full code walkthroughs, real outputs, misconceptions and exit checks. Read the night before, and keep open on a second screen.</p></div>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>In the deck</th></tr>
+<tr><td><code>→</code> / <code>Space</code> / <code>PageDown</code></td><td>Next slide (clicker-friendly)</td></tr>
+<tr><td><code>←</code> / <code>PageUp</code></td><td>Previous slide</td></tr>
+<tr><td><code>N</code></td><td>Hide or show presenter notes. <b>Hide them when mirroring to the projector</b>, show them on your own screen when extended.</td></tr>
+<tr><td><code>F</code></td><td>Full screen</td></tr>
+<tr><td>Bottom bar</td><td>Slide counter, elapsed time (starts on your first slide change; click to reset), and the planned clock time for the current slide</td></tr>
+</table></div>
+<p><b>Projector setup that works best:</b> extend the display (don't mirror) and open the deck twice: one window on the projector with notes off (<code>N</code>), one on your laptop with notes on. The two windows stay in sync: move slides in either one and the other follows.</p>
+
+<h2>Live demo notebook</h2>
+<p><code>notebooks/campusiq_day1_demos.ipynb</code> runs the real embedding model, so students see actual matches and scores. Each demo is a form: type a question or move a slider, then press ▶. Code is hidden. Open it in Google Colab (File → Upload notebook) or Jupyter. Run ⚙️ Setup first. No API key is needed except for the 🤖 optional cells. It's saved with outputs, so it still shows results if Wi-Fi fails.</p>
+<div class="table-wrap"><table>
+<tr><th>Sections</th><th>Session</th><th>Shows</th></tr>
+<tr><td>1–5</td><td>02 RAG</td><td>Documents · keyword vs meaning search ("bunk", "toppers") · embeddings as numbers · similarity of any two texts · heatmap and map of meaning</td></tr>
+<tr><td>6</td><td>02 RAG</td><td>Where it breaks: the cut-off drops "bunk"; "NOT" is ignored</td></tr>
+<tr><td>7–8</td><td>02 RAG</td><td>Chunking sliders · the exact prompt the LLM gets · a poisoned document</td></tr>
+<tr><td>🤖</td><td>02 RAG</td><td>Optional grounded answer (Groq key)</td></tr>
+<tr><td>9–10</td><td>03 Agents</td><td>The tool menu the model sees · the model asks, our code decides · optional real tool call</td></tr>
+</table></div>
+
+<h2>Sessions</h2>
+<div class="grid sessions">
+  <div class="card"><div class="num">01 · 9:30–10:00</div><h3>Beyond AI Coding</h3><p>Chatbot vs RAG vs agent. The agent loop. Live coding-agent demo.</p><div class="links"><a class="go" href="s01_beyond_ai_coding/present.html">▶ Present</a><a href="s01_beyond_ai_coding/technical.html">Technical notes</a></div></div>
+  <div class="card"><div class="num">02 · 10:00–10:50</div><h3>Knowledge Assistant with RAG</h3><p>Extract, chunk, embed, retrieve, answer with citations.</p><div class="links"><a class="go" href="s02_rag_assistant/present.html">▶ Present</a><a href="s02_rag_assistant/technical.html">Technical notes</a></div></div>
+  <div class="card"><div class="num">03 · 11:00–12:00</div><h3>Agents That Take Actions</h3><p>Tools, function calling, structured output, human approval.</p><div class="links"><a class="go" href="s03_agentic_ai/present.html">▶ Present</a><a href="s03_agentic_ai/technical.html">Technical notes</a></div></div>
+  <div class="card"><div class="num">04 · 12:00–12:50</div><h3>CampusIQ with AI Workflows</h3><p>RAG + tools + Streamlit UI into one app.</p><div class="links"><a class="go" href="s04_campusiq_workflows/present.html">▶ Present</a><a href="s04_campusiq_workflows/technical.html">Technical notes</a></div></div>
+  <div class="card"><div class="num">05 · 2:00–3:00</div><h3>Multi-Agent Systems</h3><p>Research, Coding and Testing roles with hand-offs.</p><div class="links"><a class="go" href="s05_multi_agent/present.html">▶ Present</a><a href="s05_multi_agent/technical.html">Technical notes</a></div></div>
+  <div class="card"><div class="num">06 · 3:00–4:00</div><h3>Mini Challenge</h3><p>Teams extend CampusIQ, test it, demo it. Rubric /100.</p><div class="links"><a class="go" href="s06_mini_challenge/present.html">▶ Present</a><a href="s06_mini_challenge/technical.html">Technical notes</a></div></div>
+</div>
+
+<h2>The one-line story of the day</h2>
+<div class="flow"><span data-d="<b>S1 · 9:30</b> How agents plan, use tools and loop. Live: an agent adds validation to <code>register()</code>. Output: students can draw the agent loop.">Coding agents</span><i>›</i><span data-d="<b>S2 · 10:00</b> CampusIQ can now <i>read</i>: answers from policy.pdf / courses.xlsx / faq.txt with citations.">RAG</span><i>›</i><span data-d="<b>S3 · 11:00</b> CampusIQ can now <i>act</i>: find course, check eligibility, draft a ticket. Approval is human-only.">Tool agent</span><i>›</i><span data-d="<b>S4 · 12:00</b> Everything behind one Streamlit UI. RAG becomes a tool the agent can call.">CampusIQ app</span><i>›</i><span data-d="<b>S5 · 2:00</b> Research → Coding → Testing roles propose a new feature; humans review and run tests.">Multi-agent</span><i>›</i><span class="hl" data-d="<b>S6 · 3:00</b> Each team ships one feature with tests and demos it. Scored /100.">Your feature</span></div>
+<p>Click a box or press ▶ Play. Each session adds one capability to the same assistant. Keep coming back to this strip so students always know where they are.</p>
+
+<h2>Prep at a glance</h2>
+<div class="table-wrap"><table>
+<tr><th>Session</th><th>Students must know</th><th>Install</th><th>Needs API key?</th></tr>
+<tr><td>01 Coding agents</td><td>Read a Python function, dicts</td><td>nothing (trainer: coding agent)</td><td>trainer's coding tool only</td></tr>
+<tr><td>02 RAG</td><td>Lists, loops, file reading, distance formula</td><td>requirements.txt; online: requirements-ai.txt + embedding model</td><td>optional (online)</td></tr>
+<tr><td>03 Tool agent</td><td>Type hints, docstrings, JSON</td><td>same as 02</td><td>optional; model must support tool calling</td></tr>
+<tr><td>04 CampusIQ app</td><td>if/elif, try/except, imports</td><td>streamlit (in requirements.txt)</td><td>optional</td></tr>
+<tr><td>05 Multi-agent</td><td>unit tests, test-case thinking</td><td>nothing new</td><td>optional (3 calls per run)</td></tr>
+<tr><td>06 Challenge</td><td>Everything above</td><td>nothing new</td><td>no, all options work offline</td></tr>
+</table></div>
+<p><b>Each session folder is self-contained</b>: it has its own code, data, tests, <code>requirements.txt</code>, README and <code>.venv</code>. You can zip a single folder and hand it to students. <code>CampusIQ_Day1/</code> remains the full original project.</p>
+<p>Each session page opens with a detailed <b>Before this session</b> block: prerequisites, libraries, trainer prep and student prep.</p>
+
+<h2>Before class (trainer checklist)</h2>
+<ul>
+  <li><b>Code:</b> <code>CampusIQ_Day1/</code> in this folder (unzipped from <code>CampusIQ_Day1_Source_Code.zip</code>). Hand students the zip.</li>
+  <li><b>Offline mode works with no API key.</b> Verified here: all 10 unit tests pass and every <code>sessions/s0X</code> script runs with only <code>pypdf</code>, <code>openpyxl</code>, <code>python-dotenv</code> installed.</li>
+  <li><b>Online mode</b> (real LLM + embeddings) needs <code>pip install -r requirements-ai.txt</code> (pulls Torch, large download) and a Groq key in <code>.env</code>. Install on lab machines the day before. Pick a tool-calling model from console.groq.com/docs/models and test it.</li>
+  <li><b>Do one online run yourself</b> for sessions 2, 3 and 5. The outputs on these pages are from offline mode. Online answers will differ.</li>
+  <li><b>Teams of 3–4.</b> One laptop runs the code, the others read and test.</li>
+  <li><b>Rate limits:</b> 60 students on one shared Groq key will hit 429s. Give each team its own key, or keep most of the class in offline mode and run online on the projector.</li>
+</ul>
+
+<h3>Setup commands (macOS / Linux)</h3>
+<pre><code>cd CampusIQ_Day1
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+python -m unittest discover -s tests -v   <span class="c"># expect: Ran 10 tests ... OK</span></code></pre>
+<p>Windows commands are in <code>CampusIQ_Day1/README.md</code>.</p>
+
+<h2>Prerequisites you can assume (and can't)</h2>
+<div class="grid">
+  <div class="card"><h3>Can assume</h3><p>Python functions, lists, dicts, <code>if</code>/<code>for</code>, running a script, using ChatGPT as a user.</p></div>
+  <div class="card"><h3>Can't assume</h3><p>Vectors in an ML sense, APIs/JSON as a concept, virtual environments, git, unit tests. Explain each the first time it appears.</p></div>
+</div>
+
+<h2>Five ideas to repeat all day</h2>
+<ol>
+  <li><b>The model suggests, the program decides.</b> The LLM never touches the database or submits anything. Your code does, after checking.</li>
+  <li><b>Evidence before answers.</b> If the documents don't say it, the assistant should say "I don't know".</li>
+  <li><b>Similar is not the same as correct.</b> Retrieval finds text that looks like the question, not proof.</li>
+  <li><b>Humans approve state changes.</b> Drafts are free. Submitting needs a human click.</li>
+  <li><b>Test the edges.</b> 59, 60, 120, empty string, unknown course. That's where bugs live.</li>
+</ol>
+
+<h2>Assessment rubric (Session 6)</h2>
+<div class="table-wrap"><table>
+<tr><th>Points</th><th>Criterion</th></tr>
+<tr><td>30</td><td>Functionality: feature works for expected inputs</td></tr>
+<tr><td>25</td><td>Grounding: relevant evidence, answers cite sources</td></tr>
+<tr><td>25</td><td>Safety and testing: validation, unknowns, controlled actions</td></tr>
+<tr><td>20</td><td>Design and demo: explain workflow, roles, limitations</td></tr>
+</table></div>
+</main>
+<script src="assets/interactive.js"></script>
+</body>
+</html>

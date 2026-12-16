@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond AI Coding</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / Session 01 · Technical reference · <a href="present.html">▶ Present this session</a></nav>
+<div class="kicker">Session 01 · 9:30–10:00 · 30 min</div>
+<h1>Beyond AI Coding: The Era of Agentic Software</h1>
+<p class="lede">Goal: students can tell a chatbot, a RAG assistant and an agent apart, draw the agent loop from memory, and explain why a human still reviews the agent's work.</p>
+
+<section class="prep">
+<h2>Before this session</h2>
+<div class="fact"><b>This folder is self-contained:</b> <code>campusiq/</code>, <code>sessions/</code>, <code>data/</code>, <code>tests/</code>, <code>requirements.txt</code> and a <code>README.md</code>. Commands on this page run from <b>this folder</b>:
+<pre><code>cd s01_beyond_ai_coding
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate      <span class="c"># or reuse the existing .venv</span>
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v</code></pre></div>
+<h3>Student prerequisites</h3>
+<ul>
+  <li>Has used ChatGPT or a similar chatbot at least once.</li>
+  <li>Can read a short Python function with <code>if</code> and <code>return</code>, and knows what a <code>dict</code> is.</li>
+  <li>Knows what "raising an error" means (<code>ValueError</code>). Explain in one line if not.</li>
+  <li>No ML knowledge needed.</li>
+</ul>
+<h3>Libraries / tools</h3>
+<div class="table-wrap"><table>
+<tr><th>Thing</th><th>Why</th><th>Install</th></tr>
+<tr><td>Python 3.11 (3.12 ok)</td><td>Runs <code>sessions/s01_coding_agent.py</code></td><td>python.org</td></tr>
+<tr><td>Standard library only</td><td><code>registration.py</code> uses <code>json</code> via <code>tools.py</code></td><td>nothing extra</td></tr>
+<tr><td>VS Code</td><td>Show the diff</td><td>code.visualstudio.com</td></tr>
+<tr><td>A coding agent</td><td>Live demo: GitHub Copilot (agent mode), Cursor or Claude Code. Use whichever the college has approved.</td><td>trainer laptop only</td></tr>
+<tr><td>git (optional)</td><td><code>git diff</code> is the cleanest way to show what the agent changed</td><td>git-scm.com</td></tr>
+</table></div>
+<h3>Trainer prep</h3>
+<ul>
+  <li>Do the demo end to end once the day before. Save the agent's diff as a fallback screenshot in case Wi-Fi or the login fails.</li>
+  <li>Make a scratch copy: <code>cp docs/registration_starter.py scratch_register.py</code>, then <code>git init &amp;&amp; git add . &amp;&amp; git commit -m start</code> so <code>git diff</code> works.</li>
+  <li>Sign the coding agent out of anything with real credentials. Don't let it see <code>.env</code>.</li>
+  <li>Projector: font size 18+ in VS Code, dark theme off if the room is bright.</li>
+  <li>Draw the agent loop on a side board. It stays up all day.</li>
+</ul>
+<h3>Student prep</h3>
+<ul><li>Zip extracted, folder open in VS Code. They only watch in this session, so no install is needed yet. Ask them to start <code>pip install -r requirements.txt</code> in the background now, ready for Session 2.</li></ul>
+</section>
+
+<h2>Run sheet</h2>
+<ol class="timeline">
+  <li><b>0–5 min</b><span>Hook + how software has evolved (traditional → assistant → agent)</span></li>
+  <li><b>5–12 min</b><span>Chatbot vs RAG vs agent, with the canteen analogy</span></li>
+  <li><b>12–17 min</b><span>The agent loop on the board</span></li>
+  <li><b>17–27 min</b><span>Live demo: coding agent adds validation to <code>register()</code></span></li>
+  <li><b>27–30 min</b><span>Discussion: what did the agent decide, what needed a human?</span></li>
+</ol>
+
+<h2>1. Hook (open with this)</h2>
+<div class="say">Hands up if you've pasted an error into ChatGPT and pasted the answer back into your code. That's AI-assisted coding: you're still the one doing the work, the AI just gives advice. Today the AI does the work. It reads files, runs tools, checks results and tries again. Your job changes from typing code to giving clear instructions and checking what comes back.</div>
+
+<h2>2. Three generations of software</h2>
+<div class="grid">
+  <div class="card"><h3>Traditional software</h3><p>You write every rule. <code>if marks &gt;= 60: eligible</code>. The program does exactly that, nothing more.</p></div>
+  <div class="card"><h3>AI coding assistant</h3><p>Suggests code, explains functions, drafts tests. You decide what to accept. Copilot autocomplete, ChatGPT.</p></div>
+  <div class="card"><h3>Coding agent</h3><p>Reads the project, makes a plan, edits files, runs tests, looks at the result. Works <b>within permissions you set</b>.</p></div>
+</div>
+<p>The difference between the last two is <b>who holds the steering wheel between steps</b>. With an assistant, you act after every reply. With an agent, the AI takes several steps before reporting back.</p>
+
+<h2>3. Chatbot vs RAG vs Agent</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>Chatbot</th><th>RAG assistant</th><th>AI agent</th></tr>
+<tr><td><b>Knows</b></td><td>What it learned in training + what you paste</td><td>Training + documents it looks up first</td><td>Same, plus results of tools it calls</td></tr>
+<tr><td><b>Does</b></td><td>Writes text</td><td>Looks up, then writes text with sources</td><td>Chooses tools, acts, checks, repeats</td></tr>
+<tr><td><b>Campus example</b></td><td>"What is attendance?" (generic answer)</td><td>"Attendance must be 75% [faq.txt line 3]"</td><td>Checks your marks against the AI course, drafts a ticket</td></tr>
+<tr><td><b>Risk</b></td><td>Makes things up confidently</td><td>Finds the wrong passage</td><td>Takes a wrong action</td></tr>
+</table></div>
+
+<div class="say">Think of the college canteen. A <b>chatbot</b> is a friend who's never been there but tells you the menu from memory, sounding very sure. A <b>RAG assistant</b> walks to the notice board, reads today's menu and tells you, pointing at the board. An <b>agent</b> reads the menu, checks your wallet balance, places the order and comes back with the token. That last one is the most useful, and also the one you'd want to give permissions to carefully.</div>
+
+<h2>4. The agent loop</h2>
+<div class="flow" data-scenario='[
+ {"i":0,"l":"Goal","t":"User: “Add input validation to register() and tests. Don&#39;t touch other files.”"},
+ {"i":1,"l":"Plan","t":"1) read registration_starter.py 2) read courses.json 3) add checks 4) write tests 5) run tests"},
+ {"i":2,"l":"Choose tool · iteration 1","t":"Model asks for <code>read_file(\"docs/registration_starter.py\")</code>"},
+ {"i":3,"l":"Execute","t":"The <b>host program</b> (VS Code / agent runtime) reads the file. The model itself never touches disk."},
+ {"i":4,"l":"Observe","t":"No validation at all; course is not checked against the catalogue."},
+ {"i":5,"l":"Decide","t":"Not done. Loop again."},
+ {"i":2,"l":"Choose tool · iteration 2","t":"<code>edit_file(...)</code> adds the student_id check + <code>search_course</code> lookup, then <code>run_command(\"python -m unittest\")</code> after your approval"},
+ {"i":3,"l":"Execute","t":"Tests run: 1 failure. <code>register(\"  \", \"AI\")</code> was accepted (spaces only)."},
+ {"i":4,"l":"Observe","t":"Failure message read back by the model."},
+ {"i":5,"l":"Decide","t":"Fix: use <code>student_id.strip()</code>. Loop again."},
+ {"i":2,"l":"Choose tool · iteration 3","t":"<code>edit_file</code> then <code>run_command</code>"},
+ {"i":4,"l":"Observe","t":"All tests pass."},
+ {"i":5,"l":"Decide → STOP","t":"Success. Show the diff to the human. (The loop would also stop at failure, approval needed, or the step limit.)"}
+]'><span data-d="What the user wants, in one sentence. Vague goals give vague agents.">Goal</span><i>›</i><span data-d="The model breaks the goal into steps. Good agents show you the plan before acting. Pause here and approve it.">Plan</span><i>›</i><span data-d="The model picks one tool from a list it was given: read_file, edit_file, run_command, search…">Choose tool</span><i>›</i><span data-d="The host program runs the tool, within permissions. The model only <i>asked</i>.">Execute</span><i>›</i><span data-d="The tool&#39;s output (file contents, test results, errors) is fed back to the model.">Observe</span><i>›</i><span class="hl" data-d="Done? Stop. Else loop. Hard stops: success, unfixable failure, approval needed, max steps.">Decide</span><i>↺</i></div>
+<p>Press ▶ Play to walk a realistic three-iteration run, or click any box. Draw this on the board and keep it up all day. Every agent in sessions 3, 4 and 5 is this loop.</p>
+<ul>
+  <li><b>Goal</b>: "Add input validation to the registration function."</li>
+  <li><b>Plan</b>: read file → find the function → add checks → write tests → run tests.</li>
+  <li><b>Choose tool</b>: read_file, edit_file, run_command.</li>
+  <li><b>Execute</b>: the host program (not the model) actually runs the tool.</li>
+  <li><b>Observe</b>: test output says 1 failure.</li>
+  <li><b>Decide</b>: fix and rerun, or stop.</li>
+</ul>
+<div class="fact"><b>When must the loop stop?</b> On success, on failure it can't fix, when it needs human approval, or when it hits a <b>maximum step limit</b>. Without a limit, a confused agent loops forever and burns money. In our code this is <code>recursion_limit: 12</code> (you'll see it in Session 3).</div>
+
+<h2>5. Real-world use cases</h2>
+<div class="grid">
+  <div class="card"><h3>Software engineering</h3><p>Read a repo, draft a bug fix, run tests, open a pull request for review.</p></div>
+  <div class="card"><h3>Education</h3><p>Find academic rules, recommend study material, draft support tickets.</p></div>
+  <div class="card"><h3>IT operations</h3><p>Read server logs, classify the incident, propose a fix for an engineer to approve.</p></div>
+</div>
+<p>Notice that all three end with a human approving. That's on purpose.</p>
+
+<h2>6. Live demo: coding agent adds validation</h2>
+<p><b>Starting code</b> (<code>CampusIQ_Day1/docs/registration_starter.py</code>). Ask the class: what's wrong with it?</p>
+<pre><code>def register(student_id, course):
+    return {'student_id': student_id, 'course': course, 'status': 'demo_registered'}</code></pre>
+<details><summary>Expected student answers</summary>
+<ul>
+<li>Accepts an empty student ID: <code>register('', 'AI')</code> succeeds.</li>
+<li>Accepts courses that don't exist: <code>register('S1', 'Astrology')</code>.</li>
+<li>Doesn't understand aliases: "AI" and "Artificial Intelligence" are the same course.</li>
+<li>No tests.</li>
+</ul></details>
+
+<h3>Steps</h3>
+<ol>
+  <li>Copy the starter into a scratch file. Open the project in VS Code with Copilot / Cursor / Claude Code (whatever is approved).</li>
+  <li>Paste the prompt from <code>docs/CODING_AGENT_PROMPT.md</code>:
+<pre><code>Inspect the starter and the catalogue. Propose a plan to reject blank
+student IDs and unknown courses, normalize course aliases, and add tests
+for valid and invalid registrations. Change only the starter and its
+tests. Do not execute commands without review. Show the diff.</code></pre></li>
+  <li><b>Pause on the plan.</b> Read it aloud before letting the agent edit anything. Ask: "Would you approve this plan?"</li>
+  <li>Let it edit. Show the <b>diff</b>, line by line.</li>
+  <li>Compare with the reference solution:</li>
+</ol>
+<pre><code><span class="c"># campusiq/registration.py (reference answer)</span>
+def register(student_id: str, course: str) -&gt; dict:
+    from .tools import search_course
+    if not isinstance(student_id, str) or not student_id.strip():
+        raise ValueError('Student ID required')
+    result = search_course(course)          <span class="c"># reuses the catalogue lookup + aliases</span>
+    if 'error' in result: raise ValueError(result['error'])
+    return {'student_id': student_id.strip(), 'course': result['name'], 'status': 'demo_registered'}</code></pre>
+<p>Run it:</p>
+<pre><code>python -m sessions.s01_coding_agent</code></pre>
+<pre><code>{'student_id': 'ST001', 'course': 'Artificial Intelligence', 'status': 'demo_registered'}
+Expected validation: Student ID required</code></pre>
+<p>Note that "AI" came back as "Artificial Intelligence". The alias was normalized because the agent reused <code>search_course</code> instead of writing new lookup code. A good agent reuses what's already there.</p>
+
+<div class="note">If the live agent misbehaves (edits unrelated files, invents a function), <b>don't hide it</b>. It's the best teaching moment of the session. Show the diff, point at the unrelated change, and say "this is why we review".</div>
+
+<h2>7. Discussion questions</h2>
+<details><summary>What did the agent decide on its own?</summary><p>Which files to read, where to put the checks, what error messages to use, which test cases to write.</p></details>
+<details><summary>What needed human judgment?</summary><p>Whether the plan was correct, whether unrelated files were touched, whether the error messages make sense to a student, whether the tests cover edge cases (empty string, spaces only, lowercase "ai"). Also: never give it your passwords or API keys.</p></details>
+<details><summary>Why "do not execute commands without review"?</summary><p>An agent that can run commands can also run <code>rm -rf</code> or install a random package. Permission is something you grant step by step, not all at once.</p></details>
+
+<h2>Misconceptions to correct</h2>
+<div class="myth"><b>Myth:</b> "Agents will replace programmers."<br><b>Reality:</b> They replace typing. Someone still has to define the goal, set permissions, and judge whether the result is right. That person needs to understand code even better.</div>
+<div class="myth"><b>Myth:</b> "The AI ran the tests, so the code is correct."<br><b>Reality:</b> Tests only prove what they check. If the agent wrote weak tests, passing means little.</div>
+<div class="myth"><b>Myth:</b> "The model executes the tools."<br><b>Reality:</b> The model only <i>asks</i> for a tool. Your program runs it. This matters a lot in Session 3.</div>
+
+<h2>Exit check (ask 2–3 students)</h2>
+<ol>
+  <li>Name the six steps of the agent loop.</li>
+  <li>Give one campus example each for chatbot, RAG and agent.</li>
+  <li>Name one reason the loop must have a step limit.</li>
+</ol>
+
+<footer class="pager"><a href="../index.html">← Day 1 overview</a><a href="../s02_rag_assistant/technical.html">Session 02: RAG →</a></footer>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

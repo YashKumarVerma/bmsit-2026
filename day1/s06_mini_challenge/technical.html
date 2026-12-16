@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusIQ Mini Challenge</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / Session 06 · Technical reference · <a href="present.html">▶ Present this session</a></nav>
+<div class="kicker">Session 06 · 3:00–4:00 · 60 min</div>
+<h1>Mini Challenge: Build an Autonomous Campus Assistant</h1>
+<p class="lede">Goal: each team adds one capability to CampusIQ, tests it at the edges, and demos it in 2–3 minutes, including what it can't do.</p>
+
+<section class="prep">
+<h2>Before this session</h2>
+<div class="fact"><b>This folder is self-contained:</b> <code>campusiq/</code>, <code>sessions/</code>, <code>data/</code>, <code>tests/</code>, <code>requirements.txt</code>, <code>requirements-ai.txt</code> and a <code>README.md</code>. Commands on this page run from <b>this folder</b>:
+<pre><code>cd s06_mini_challenge
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate      <span class="c"># or reuse the existing .venv</span>
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v</code></pre></div>
+<h3>Student prerequisites</h3>
+<ul>
+  <li>Everything from Sessions 2–5. The challenge reuses <code>search_course</code>, <code>draft_ticket</code>, <code>decide_ticket</code>, <code>load_documents</code>.</li>
+  <li>Adding a function to an existing file and importing it elsewhere.</li>
+  <li>Writing one <code>unittest</code> method with <code>assertTrue</code> / <code>assertIn</code> (copy the style of <code>test_scholarship</code>).</li>
+  <li>Adding a page to <code>app.py</code> (one sidebar entry + one <code>elif</code>), as seen in Session 4.</li>
+</ul>
+<h3>Libraries</h3>
+<div class="table-wrap"><table>
+<tr><th>Challenge</th><th>Needs</th><th>Works offline?</th></tr>
+<tr><td>A. Scholarship</td><td>stdlib only</td><td>yes</td></tr>
+<tr><td>B. Exam FAQ</td><td><code>pypdf</code>, <code>openpyxl</code> (already installed). Better with online embeddings for paraphrases.</td><td>yes (keyword)</td></tr>
+<tr><td>C. Recommender</td><td><code>json</code> (stdlib)</td><td>yes</td></tr>
+<tr><td>D. Support triage</td><td>stdlib; stretch goal needs <code>langchain-groq</code></td><td>yes</td></tr>
+</table></div>
+<p>Every team can finish offline, so a dead API key can't sink a team.</p>
+<h3>Trainer prep</h3>
+<ul>
+  <li>Decide the demo format (all teams 90 s, or 3–4 on the projector) and the order <b>before 3 PM</b>.</li>
+  <li>Print or project the rubric. Students can self-score with the calculator at the bottom.</li>
+  <li>One HDMI adapter / screen-share link tested for team laptops.</li>
+  <li>Keep a "rescue" copy of the original zip: teams that break <code>app.py</code> can restore it in 30 seconds.</li>
+  <li>Walk around from minute 10 to 35. The most common blockers: running from inside <code>sessions/</code> (ModuleNotFoundError), and forgetting to restart Streamlit after editing data.</li>
+</ul>
+<h3>Student prep</h3>
+<ul><li>Tests green before starting: <code>python -m unittest discover -s tests</code>. Commit or copy the folder so they can roll back.</li></ul>
+</section>
+
+<h2>Challenge workflow</h2>
+<div class="flow"><span data-d="0–10 min. Pick A/B/C/D. Write 3 acceptance criteria. Assign Researcher, Coder, Tester, Presenter.">Pick &amp; spec</span><i>›</i><span data-d="Researcher adds the fictional rule to <code>data/</code> (faq.txt, policy text or courses.json). The rule lives in data, not in a prompt.">Add data</span><i>›</i><span data-d="10–35 min. Coder writes the function in <code>campusiq/</code>: validate input → look up data → return dict with source. Coding assistant allowed; diff must be reviewed.">Implement tool</span><i>›</i><span data-d="One sidebar entry + one <code>elif</code> in <code>app.py</code>. Use <code>st.session_state</code> if there&#39;s an approval step.">Wire into app</span><i>›</i><span data-d="35–50 min. Happy path, boundary, invalid, missing evidence, reject → nothing created. Add to <code>tests/test_core.py</code> and run.">Test edges</span><i>›</i><span class="human" data-d="50–60 min. What / flow / live demo / tests / one limitation.">Demo</span></div>
+
+<h2>Run sheet (teams)</h2>
+<ol class="timeline">
+  <li><b>0–10 min</b><span>Pick a feature, write acceptance criteria, assign roles</span></li>
+  <li><b>10–35 min</b><span>Implement the data / tool; plug into CampusIQ</span></li>
+  <li><b>35–50 min</b><span>Test: happy path, boundary, missing evidence, approval</span></li>
+  <li><b>50–60 min</b><span>Demo: feature, architecture, tests, limitations</span></li>
+</ol>
+<div class="note">With many teams, 10 minutes of demos won't fit. Options: 90-second demos, or 3–4 teams on the projector with the rest scored at their desks while you walk around. Decide before 3 PM.</div>
+
+<h2>1. Kick-off (say this)</h2>
+<div class="say">You've seen every building block today: documents, retrieval, tools, validation, approval, and roles. Now your team adds one new feature. We're not judging how fancy it is. We're judging whether it works, whether it cites its source, and whether it does something sensible with bad input. A small feature with good tests beats a big one that breaks on the demo.</div>
+
+<h2>2. Team roles (mirror Session 5)</h2>
+<div class="grid">
+  <div class="card"><h3>Researcher</h3><p>Writes the rule into the data file and the acceptance criteria.</p></div>
+  <div class="card"><h3>Coder</h3><p>Writes the function and wires it into <code>app.py</code>.</p></div>
+  <div class="card"><h3>Tester</h3><p>Writes the test cases first and runs them.</p></div>
+  <div class="card"><h3>Presenter</h3><p>Prepares the demo script and the limitations slide.</p></div>
+</div>
+<p>Teams of 3 merge Researcher + Presenter. Using a coding assistant is allowed. Reviewing its diff is required.</p>
+
+<h2>3. Pick one challenge</h2>
+<div class="grid">
+  <div class="card"><h3>A. Scholarship assistant</h3><p>Retrieve fictional scholarship rules and check eligibility. <b>Reference solution provided</b>, so it's the safest pick.</p></div>
+  <div class="card"><h3>B. Exam FAQ assistant</h3><p>Answer timetable and exam-policy questions from sample documents.</p></div>
+  <div class="card"><h3>C. Course recommender</h3><p>Match a student's interests and marks against the catalogue.</p></div>
+  <div class="card"><h3>D. Support triage</h3><p>Classify a free-text request as academic/technical and draft a ticket for approval.</p></div>
+</div>
+
+<h2>4. Reference: scholarship (walk through in the first 10 min)</h2>
+<p>Rule from <code>policy.pdf</code> p.1: <i>"Scholarship: minimum 80 marks and 75 percent attendance."</i></p>
+<pre><code><span class="c"># campusiq/challenge.py</span>
+def scholarship(marks: int, attendance: int) -&gt; dict:
+    if any(type(x) is not int or not 0 &lt;= x &lt;= 100 for x in (marks, attendance)):
+        return {'error': 'Both values must be integers from 0 to 100'}
+    return {'eligible': marks &gt;= 80 and attendance &gt;= 75, 'source': 'policy.pdf p.1'}</code></pre>
+<pre><code>python -m sessions.s06_challenge</code></pre>
+<pre><code>80 75 {'eligible': True, 'source': 'policy.pdf p.1'}
+79 75 {'eligible': False, 'source': 'policy.pdf p.1'}
+80 74 {'eligible': False, 'source': 'policy.pdf p.1'}
+120 90 {'error': 'Both values must be integers from 0 to 100'}</code></pre>
+<p>This small function has everything the rubric asks for: validation, a cited source, and boundary cases tested on <b>both</b> conditions (79/75 and 80/74). Make every team match this pattern.</p>
+
+<h2>5. Starter hints for B, C, D</h2>
+<details><summary>B. Exam FAQ assistant</summary>
+<ol>
+<li>Add 4–5 fictional lines to <code>data/faq.txt</code>, e.g. <code>Exam timetable: Semester exams begin on 10 March.</code> and <code>Re-evaluation: apply within 5 days of results.</code></li>
+<li>Restart the app. Ask through <i>Academic Q&amp;A</i>. Nothing else is needed for retrieval, since <code>load_documents()</code> picks up the new lines.</li>
+<li>Note that <code>policy.pdf</code> already says "Exam registration closes 7 days before the examination." Test a question that needs it.</li>
+<li>Must test: a question the docs <b>don't</b> answer ("Can I write the exam online?") returns "Insufficient evidence".</li>
+<li>Stretch: a tool <code>exam_registration_open(days_left: int)</code> that returns <code>days_left &gt; 7</code> (decide with the team whether day 7 itself is open, and test it).</li>
+</ol></details>
+<details><summary>C. Course recommender</summary>
+<pre><code>def recommend(interest: str, marks: int) -&gt; dict:
+    if type(marks) is not int or not 0 &lt;= marks &lt;= 100:
+        return {'error': 'Marks must be an integer from 0 to 100'}
+    if not interest.strip():
+        return {'error': 'Interest required'}
+    courses = json.loads((DATA / 'courses.json').read_text())
+    picks = [c['name'] for c in courses
+             if marks &gt;= c['minimum'] and interest.casefold() in
+                (c['name'] + ' ' + ' '.join(c['resources'])).casefold()]
+    return {'recommended': picks, 'source': 'courses.json'}</code></pre>
+<p>Test: <code>("python", 72)</code> → AI and Data Analytics. <code>("python", 52)</code> → Data Analytics only. <code>("cooking", 90)</code> → empty list (and the UI should say "no match", not invent one). <code>("python", 120)</code> → error.</p></details>
+<details><summary>D. Support triage</summary>
+<pre><code>TECH = {'wifi', 'login', 'password', 'portal', 'email', 'laptop'}
+
+def triage(request: str) -&gt; dict:
+    words = set(request.lower().split())
+    category = 'technical' if words &amp; TECH else 'academic'
+    return draft_ticket(category, request)      <span class="c"># reuses validation + pending_approval</span></code></pre>
+<p>Plug into the Support ticket page so Approve/Reject goes through <code>decide_ticket</code>. Test: "wifi not working" → technical. "marks not updated" → academic. Empty string → error. A 600-character request → error. Reject → no ticket ID. Stretch (online mode): ask the LLM to classify, then validate its answer is one of the two allowed values before using it.</p></details>
+
+<h2>6. Wiring into the app</h2>
+<p>Add one entry to the sidebar list and one <code>elif</code> block in <code>app.py</code>:</p>
+<pre><code>page = st.sidebar.radio('Choose workflow', [..., 'Scholarship challenge', 'My feature'])
+...
+elif page == 'My feature':
+    x = st.text_input('Interest', 'python'); m = st.number_input('Marks', 0, 100, 72)
+    if st.button('Run'): st.json(recommend(x, m))</code></pre>
+<p>Add tests to <code>tests/test_core.py</code> in the same style as <code>test_scholarship</code>, then run:</p>
+<pre><code>python -m unittest discover -s tests -v</code></pre>
+
+<h2>7. Test checklist (every team)</h2>
+<div class="table-wrap"><table>
+<tr><th>Case</th><th>Example</th></tr>
+<tr><td>Happy path</td><td>Normal valid input gives the right answer</td></tr>
+<tr><td>Boundary</td><td>Exactly at the threshold and one below</td></tr>
+<tr><td>Invalid input</td><td>Out of range, wrong type, empty string</td></tr>
+<tr><td>Missing evidence</td><td>Question or input the data doesn't cover gives an honest "don't know"</td></tr>
+<tr><td>Approval (if it acts)</td><td>Reject leads to nothing created</td></tr>
+</table></div>
+
+<h2>8. Rubric /100</h2>
+<div class="table-wrap"><table>
+<tr><th>Pts</th><th>Criterion</th><th>Full marks looks like</th></tr>
+<tr><td>30</td><td>Functionality</td><td>Works for expected inputs, live, in the app or CLI</td></tr>
+<tr><td>25</td><td>Grounding</td><td>Answers cite a file/page/line; rule lives in data, not hardcoded in a prompt</td></tr>
+<tr><td>25</td><td>Safety &amp; testing</td><td>Validation, boundary tests, honest unknowns, approval for actions; tests actually run</td></tr>
+<tr><td>20</td><td>Design &amp; demo</td><td>Clear flow diagram, roles explained, at least one limitation stated</td></tr>
+</table></div>
+
+<div class="widget"><div class="wt">Interactive: rubric self-check (teams tick what they can show)</div><div data-widget="rubric"></div></div>
+
+<h2>9. Demo script (2–3 min per team)</h2>
+<ol>
+  <li><b>What:</b> one sentence on the feature.</li>
+  <li><b>Flow:</b> draw it with today's boxes (Question › Retrieve › Tool › Answer › Approve).</li>
+  <li><b>Live:</b> one happy path, one edge case.</li>
+  <li><b>Tests:</b> show the unittest output.</li>
+  <li><b>Limitation:</b> one thing it gets wrong or can't do.</li>
+</ol>
+<div class="say">Saying what your system can't do isn't a weakness. In industry, the engineer who knows the limits of their system is the one people trust.</div>
+
+<h2>10. Day 1 recap (last 3 minutes)</h2>
+<div class="grid">
+  <div class="card"><h3>RAG</h3><p>Retrieve external evidence; answer with sources; admit unknowns.</p></div>
+  <div class="card"><h3>Agentic AI</h3><p>Model asks, code validates and executes; bounded steps.</p></div>
+  <div class="card"><h3>Workflows</h3><p>Fixed routing for the predictable parts, model decisions only where needed.</p></div>
+  <div class="card"><h3>Multi-agent</h3><p>Narrow roles, clear hand-offs, human review.</p></div>
+</div>
+<p><b>Tomorrow (Day 2):</b> connect CampusIQ to tools via MCP, measure how good its answers are, defend it against prompt injection, put it in Docker, deploy it and monitor cost.</p>
+
+<footer class="pager"><a href="../s05_multi_agent/technical.html">← Session 05</a><a href="../index.html">Day 1 overview</a></footer>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

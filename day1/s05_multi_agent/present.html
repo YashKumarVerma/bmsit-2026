@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present: Multi-Agent Systems</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<section class="slide title" data-time="2:00">
+  <div class="sc">
+    <div class="section-no">05</div>
+    <h1>Multi-Agent Systems</h1>
+    <p class="big">Research, Coding and Testing agents with explicit hand-offs, and a human who signs off.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">2:00 · 60 min · post-lunch</div>
+    <h4 class="n-do">Do</h4><ul><li>Energy is low. <b>No code for the first 5 minutes.</b> Go straight to the role-play.</li>
+    <li>Have the saved online output of <code>s05_multi_agent</code> ready.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:01">
+  <div class="sc">
+    <div class="tag">Warm-up · role-play · 5 min</div>
+    <h2>Be the agents</h2>
+    <p class="big">Requirement: <b>"Recommend learning resources for a selected course."</b></p>
+    <div class="grid">
+      <div class="card"><h3>🔎 Researcher</h3><p>Reads <b>only</b> courses.json. Writes 3 acceptance criteria.</p></div>
+      <div class="card"><h3>💻 Coder</h3><p>Reads <b>only</b> the criteria. Writes the function in pseudocode.</p></div>
+      <div class="card"><h3>🧪 Tester</h3><p>Reads criteria + code. Lists 4 test cases.</p></div>
+      <div class="card"><h3>👀 Class</h3><p>Human reviewer: what's missing or wrong?</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="t">2:01 · 5 min</div>
+    <h4 class="n-do">Do</h4><ul><li>Pick 3 volunteers. Researcher writes on the board, then the coder continues without talking to the researcher, then the tester.</li>
+    <li>Show courses.json to the researcher only (on your laptop, not the projector).</li></ul>
+    <h4 class="n-ask">Ask the class</h4><ul><li>"What did the coder have to guess?" · "What did the tester miss?" Usually: unknown course, empty input, alias "AI".</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"That's exactly what the code does, with LLM calls instead of you."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:06">
+  <div class="sc">
+    <div class="tag">Why bother?</div>
+    <h2>Why multiple agents?</h2>
+    <div class="grid">
+      <div class="card"><h3>Specialisation</h3><p>Narrow role, narrow prompt → better at its job</p></div>
+      <div class="card"><h3>Independence</h3><p>Tester didn't write the code → different blind spots</p></div>
+      <div class="card"><h3>Cost</h3><p>3× calls = 3× money, 3× wait, more hand-off errors</p></div>
+    </div>
+    <p class="big">Each role gets: <b>a narrow task · only the tools it needs · a clear output contract</b>.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">2:06 · 4 min</div>
+    <h4 class="n-say">Say: project team</h4><ul><li>"A college project team works when each person has a clear job and passes a clear document on. It falls apart when the researcher sends a vague WhatsApp message and the coder guesses the rest. Agents fail exactly the same way."</li></ul>
+    <h4 class="n-ask">Ask</h4><ul><li>"When is one agent better than three?" (small tasks, chat replies where latency matters)</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:10">
+  <div class="sc">
+    <div class="tag">The pipeline</div>
+    <h2>Each role only knows what the last one wrote</h2>
+    <div class="flow" data-scenario='[
+ {"i":0,"l":"Research · sees","t":"<b>[requirement]</b> + <b>[catalogue facts from search_course(&#39;AI&#39;)]</b>"},
+ {"i":0,"l":"Research · hands over","t":"Spec: acceptance criteria, assumptions, sources"},
+ {"i":1,"l":"Coding · sees","t":"<b>[spec]</b> only. Never sees the original requirement."},
+ {"i":1,"l":"Coding · hands over","t":"Proposed Python as text. <b>Not executed.</b>"},
+ {"i":2,"l":"Testing · sees","t":"<b>[spec] + [code]</b>"},
+ {"i":2,"l":"Testing · hands over","t":"Suggested tests + gaps. <b>Suggested, not run.</b>"},
+ {"i":3,"l":"Human","t":"Reads all three, <b>runs</b> the code and the real tests, then accepts, edits or rejects."}
+]'><span data-d="Facts, sources, assumptions, criteria. Must not invent.">Research</span><i>›</i><span data-d="Proposed code + explanation. Must not execute.">Coding</span><i>›</i><span data-d="Normal, boundary, missing, invalid cases. Must not claim execution.">Testing</span><i>›</i><span class="human" data-d="Accept / reject / edit after running tests.">Human review</span></div>
+  </div>
+  <aside class="notes">
+    <div class="t">2:10 · 4 min</div>
+    <h4 class="n-do">Do</h4><ul><li>▶ Play. Pause on "Coding · sees" and say: "If research missed something, coding can't know."</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"Shared context isn't magic. It's strings we pass forward. We design what each role sees."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:14">
+  <div class="sc">
+    <div class="tag">The code · team.py</div>
+    <h2>Three calls, three roles</h2>
+<pre><code>def run_team(requirement):
+    facts = search_course('AI')                                  <span class="c"># grounded in real data</span>
+    research = llm.invoke(f'Research agent: write acceptance criteria and assumptions. '
+                          f'Requirement: {requirement}. Sample facts: {facts}').content
+    coding   = llm.invoke(f'Coding agent: propose Python code only; do not execute. '
+                          f'Specification: {research}').content
+    testing  = llm.invoke(f'Testing agent: propose tests, do not claim execution. '
+                          f'Spec: {research}\nCode: {coding}').content
+    return {'research': research, 'coding': coding, 'testing': testing,
+            'status': 'human_review_required'}</code></pre>
+  </div>
+  <aside class="notes">
+    <div class="t">2:14 · 6 min</div>
+    <h4 class="n-say">Point out</h4>
+    <ol><li>"Same model three times. A role = prompt + allowed input."</li>
+    <li>"Sequential, not parallel. Easy to debug."</li>
+    <li>"Status is always <code>human_review_required</code>. The pipeline can't mark its own work done."</li>
+    <li>"'Do not execute' / 'do not claim execution': generated code is never run automatically."</li></ol>
+    <h4 class="n-watch">Be honest</h4><ul><li>"This is a role-separated workflow, not autonomous agents editing a repo. Next level: tools per role, sandboxed tests, JSON hand-offs. Frameworks to look up: LangGraph, CrewAI, AutoGen."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:20">
+  <div class="sc">
+    <div class="tag">Live</div>
+    <h2>Run the team</h2>
+<pre><code>$ python -m sessions.s05_multi_agent</code></pre>
+<pre><code>{
+  "research": "...use catalogue resources and reject unknown courses. Evidence: {'name':
+               'Artificial Intelligence', ..., 'resources': ['Python functions', 'NumPy', 'Linear algebra']}",
+  "coding":   "Proposed implementation: call search_course(name), return resources or an error.",
+  "testing":  "Suggested cases: AI alias, unknown course, empty input. Tests not executed by this role.",
+  "status":   "human_review_required (scripted offline demo)"
+}</code></pre>
+    <p class="sub">Offline output shown. Online gives real LLM text per role.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">2:20 · 10 min</div>
+    <h4 class="n-do">Do</h4><ul><li>Run online if you can (or open your saved output). Read each role's section aloud.</li>
+    <li>Ask after each: "Would you accept this? What's invented? What's missing?"</li></ul>
+    <h4 class="n-watch">Rate limits</h4><ul><li>3 calls per run. Don't have all teams run online at once.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:30">
+  <div class="sc">
+    <div class="tag">Lab · 20 min · you are the reviewer</div>
+    <h2>Review the agents' work</h2>
+    <ol class="big">
+      <li><b>Research</b>: does every fact trace to courses.json or policy.pdf? Circle inventions.</li>
+      <li><b>Coding</b>: does it reuse <code>search_course</code> or reinvent it?</li>
+      <li><b>Testing</b>: normal / boundary / missing / invalid: which are missing?</li>
+      <li><b>Run it</b> with <code>"AI"</code>, <code>"Astrology"</code>, <code>""</code>. Then <code>python -m unittest discover -s tests -v</code></li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <div class="t">2:30 · 20 min · walk the room</div>
+    <h4 class="n-say">Reference answers</h4>
+    <ul><li><code>search_course('AI')['resources']</code> → Python functions, NumPy, Linear algebra</li>
+    <li><code>search_course('Astrology')</code> → <code>{'error': 'Course not found'}</code></li>
+    <li><code>search_course('')</code> → same error</li></ul>
+    <h4 class="n-say">Key line</h4><ul><li>"Suggested tests aren't evidence. Executed tests are."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="2:50">
+  <div class="sc">
+    <div class="tag">Wrap</div>
+    <h2>More agents ≠ smarter system</h2>
+    <ul class="big"><li>Narrow roles, clear hand-offs, human review</li>
+    <li>"Suggested" ≠ "executed"</li>
+    <li>Shared context is something you <b>design</b></li></ul>
+  </div>
+  <aside class="notes">
+    <div class="t">2:50 · 10 min · incl. challenge setup</div>
+    <h4 class="n-ask">Exit check</h4><ul><li>"Three roles and what each hands over?" · "One reason <i>not</i> to use multi-agent?" · "Suggested vs executed test?"</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Tell teams to pick a challenge option <b>now</b> (A–D on the next deck) so 3:00 starts with building.</li>
+    <li>Tell them to copy the project folder as a backup.</li></ul>
+    <h4 class="n-next">Transition</h4><p>"You've seen every building block. Now you build."</p>
+  </aside>
+</section>
+
+<script src="../assets/interactive.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

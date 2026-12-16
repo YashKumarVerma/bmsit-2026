@@ -1,0 +1,5 @@
+FICTIONAL CAMPUS DATA FOR TRAINING ONLY.
+Library opening hours: Monday to Friday, 9 AM to 6 PM.
+Attendance requirement: Students must maintain at least 75 percent attendance to sit the semester examination.
+AI elective learning resources: Python functions, NumPy basics, introductory machine learning and linear algebra.
+Support tickets: Students may request academic or technical support. A ticket requires explicit confirmation before submission in the demo.

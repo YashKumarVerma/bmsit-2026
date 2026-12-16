@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present: Beyond AI Coding</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<section class="slide title" data-time="9:30">
+  <div class="sc">
+    <div class="tag">2-day hands-on workshop · Day 1</div>
+    <h1>AI-Powered Software Engineering</h1>
+    <p class="huge">Build intelligent applications</p>
+    <p class="sub">From AI-assisted coding to knowledge-grounded assistants, tool-using agents and AI teams.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:30 · 2 min · opening</div>
+    <h4 class="n-say">Say</h4>
+    <ul><li>Introduce yourself in one line: what you build at work and why AI matters there.</li>
+    <li>"Today's not a lecture. By 4 PM every team will have built and demoed something."</li>
+    <li>"Everything we build is one project, a campus assistant called CampusIQ."</li></ul>
+    <h4 class="n-do">Do</h4>
+    <ul><li>Make sure the room has seen the zip and the folder is extracted on at least one laptop per team.</li></ul>
+    <h4 class="n-next">Next</h4><p>"Here's what you'll be able to do by the end of today."</p>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:32">
+  <div class="sc">
+    <div class="tag">Today</div>
+    <h2>What you will build today</h2>
+    <div class="grid">
+      <div class="card"><h3>Understand</h3><p>Chatbots vs RAG vs agents vs workflows</p></div>
+      <div class="card"><h3>Implement</h3><p>Retrieval, tool calling, a Streamlit app</p></div>
+      <div class="card"><h3>Collaborate</h3><p>Specialised AI agents, reviewed by humans</p></div>
+      <div class="card"><h3>Demonstrate</h3><p>Extend CampusIQ, prove it with tests</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="t">9:32 · 1 min</div>
+    <h4 class="n-say">Say</h4>
+    <ul><li>"Four verbs for today: understand, implement, collaborate, demonstrate."</li>
+    <li>"The last one is graded. At 3 PM your team adds a feature and demos it."</li></ul>
+    <h4 class="n-next">Next</h4><p>Show the roadmap.</p>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:33">
+  <div class="sc">
+    <div class="tag">Roadmap</div>
+    <h2>One project, six milestones</h2>
+    <div class="flow"><span data-d="<b>9:30</b> How agents plan and act. Live demo.">Coding agents</span><i>›</i><span data-d="<b>10:00</b> CampusIQ learns to <i>read</i> college documents and cite them.">RAG</span><i>›</i><span data-d="<b>11:00</b> CampusIQ learns to <i>act</i>: check eligibility, draft tickets.">Tool agent</span><i>›</i><span data-d="<b>12:00</b> Everything behind one web app.">CampusIQ app</span><i>›</i><span data-d="<b>2:00</b> Several AI roles work as a team.">Multi-agent</span><i>›</i><span class="hl" data-d="<b>3:00</b> Your team ships one feature. Scored /100.">Your feature</span></div>
+    <p class="sub">All campus data is fictional. All actions are simulated.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:33 · 1 min</div>
+    <h4 class="n-do">Do</h4><ul><li>Press ▶ Play on the strip. Let it run once.</li></ul>
+    <h4 class="n-say">Say</h4>
+    <ul><li>"Each session adds one capability to the same assistant. Nothing gets thrown away."</li>
+    <li>"Fictional data on purpose. We'll never connect to a real college system."</li></ul>
+    <h4 class="n-next">Next</h4><p>"Let's start with a question."</p>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:34">
+  <div class="sc">
+    <div class="section-no">01</div>
+    <h1>Beyond AI Coding</h1>
+    <p class="big">How agents plan, use tools and carry out multi-step tasks.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:34 · Session 1 starts · 26 min left</div>
+    <h4 class="n-ask">Ask (hands up)</h4>
+    <ul><li>"Who has pasted an error into ChatGPT and pasted the answer back into their code?"</li></ul>
+    <h4 class="n-say">Say</h4>
+    <ul><li>"That's AI-<b>assisted</b> coding. You do the work, the AI gives advice."</li>
+    <li>"Today the AI does the work: it reads files, runs tools, checks results, tries again."</li>
+    <li>"Your job changes from typing code to giving clear instructions and checking what comes back."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:35">
+  <div class="sc">
+    <div class="tag">Evolution</div>
+    <h2>From rules to agents</h2>
+    <div class="grid">
+      <div class="card"><h3>Traditional software</h3><p>You write every rule.<br><code>if marks &gt;= 60: eligible</code></p></div>
+      <div class="card"><h3>AI coding assistant</h3><p>Suggests code, explains, drafts tests. <b>You</b> act after every reply.</p></div>
+      <div class="card"><h3>Coding agent</h3><p>Reads the project, plans, edits, runs tests, checks results, <b>within permissions</b>.</p></div>
+    </div>
+    <p class="big">The difference: <b>who holds the steering wheel between steps.</b></p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:35 · 3 min</div>
+    <h4 class="n-say">Say</h4>
+    <ul><li>Traditional: "Every behaviour was typed by a human."</li>
+    <li>Assistant: "Copilot autocomplete, ChatGPT. It suggests, you decide each step."</li>
+    <li>Agent: "You give a goal. It takes several steps on its own before coming back."</li>
+    <li>"Permissions matter: an agent that can run commands can also run <code>rm -rf</code>."</li></ul>
+    <h4 class="n-ask">Ask</h4><ul><li>"Which of these have you used?" (most: assistant)</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:38">
+  <div class="sc">
+    <div class="tag">Three kinds of AI app</div>
+    <h2>Chatbot vs RAG vs Agent</h2>
+    <div class="table-wrap"><table>
+      <tr><th></th><th>Chatbot</th><th>RAG assistant</th><th>AI agent</th></tr>
+      <tr><td><b>Knows</b></td><td>Training data</td><td>+ documents it looks up</td><td>+ results of tools it calls</td></tr>
+      <tr><td><b>Does</b></td><td>Writes text</td><td>Looks up, then writes with sources</td><td>Chooses tools, acts, checks, repeats</td></tr>
+      <tr><td><b>Campus</b></td><td>"Attendance is usually 75%"</td><td>"75% [faq.txt line 3]"</td><td>Checks your marks, drafts a ticket</td></tr>
+      <tr><td><b>Risk</b></td><td>Makes things up</td><td>Finds the wrong passage</td><td>Takes a wrong action</td></tr>
+    </table></div>
+  </div>
+  <aside class="notes">
+    <div class="t">9:38 · 4 min</div>
+    <h4 class="n-say">Say: canteen analogy</h4>
+    <ul><li><b>Chatbot</b> = a friend who's never been to the canteen but tells you the menu from memory, sounding very sure.</li>
+    <li><b>RAG</b> = walks to the notice board, reads today's menu, points at it.</li>
+    <li><b>Agent</b> = reads the menu, checks your wallet, orders, brings back the token.</li>
+    <li>"The agent is the most useful, and the one you give permissions to most carefully."</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Point at the Risk row. Each column has a <i>different</i> failure mode.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:42">
+  <div class="sc">
+    <div class="tag">The core idea of the day</div>
+    <h2>The agent loop</h2>
+    <div class="flow" data-scenario='[
+ {"i":0,"l":"Goal","t":"“Add input validation to register() and tests. Don&#39;t touch other files.”"},
+ {"i":1,"l":"Plan","t":"Read starter → read catalogue → add checks → write tests → run tests"},
+ {"i":2,"l":"Choose tool · pass 1","t":"Model asks for <code>read_file(\"registration_starter.py\")</code>"},
+ {"i":3,"l":"Execute","t":"The <b>host program</b> reads the file. The model never touches disk."},
+ {"i":4,"l":"Observe","t":"No validation at all."},
+ {"i":5,"l":"Decide","t":"Not done → loop."},
+ {"i":2,"l":"Choose tool · pass 2","t":"<code>edit_file(...)</code>, then <code>run_command(\"python -m unittest\")</code>"},
+ {"i":4,"l":"Observe","t":"1 test fails: <code>register(\"  \", \"AI\")</code> was accepted."},
+ {"i":5,"l":"Decide","t":"Fix with <code>.strip()</code> → loop."},
+ {"i":4,"l":"Observe · pass 3","t":"All tests pass."},
+ {"i":5,"l":"Decide → STOP","t":"Success → show the diff to the human."}
+]'><span data-d="What the user wants. Vague goal → vague agent.">Goal</span><i>›</i><span data-d="Steps. Good agents show the plan first. Approve it.">Plan</span><i>›</i><span data-d="Pick one tool: read_file, edit_file, run_command…">Choose tool</span><i>›</i><span data-d="The host program runs it. The model only asked.">Execute</span><i>›</i><span data-d="Output fed back to the model.">Observe</span><i>›</i><span class="hl" data-d="Stop on: success, unfixable failure, approval needed, max steps.">Decide</span><i>↺</i></div>
+    <p class="big">Stop on <b>success</b>, <b>failure</b>, <b>approval needed</b> or <b>step limit</b>.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:42 · 5 min</div>
+    <h4 class="n-do">Do</h4>
+    <ul><li>Draw this loop on the side whiteboard. It stays up all day.</li>
+    <li>Press ▶ Play and narrate each step as it highlights (3 passes: read → fail → fix → pass).</li></ul>
+    <h4 class="n-say">Say</h4>
+    <ul><li>"The model only <b>asks</b> for a tool. A normal program runs it. Remember this. Session 3 is built on it."</li>
+    <li>"Why a step limit? A confused agent loops forever and burns money. In our code it's <code>recursion_limit: 12</code>."</li></ul>
+    <h4 class="n-ask">Ask</h4><ul><li>"What should happen if step 12 still hasn't succeeded?" → stop and report to a human.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:47">
+  <div class="sc">
+    <div class="tag">Where agents are used</div>
+    <h2>Real-world use cases</h2>
+    <div class="grid">
+      <div class="card"><h3>Software engineering</h3><p>Read repo → draft fix → run tests → <b>request review</b></p></div>
+      <div class="card"><h3>Education</h3><p>Find policies → recommend resources → <b>draft</b> tickets</p></div>
+      <div class="card"><h3>IT operations</h3><p>Read logs → classify incident → <b>propose</b> fix for approval</p></div>
+    </div>
+    <p class="big">Every one ends with a <b>human approving</b>.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:47 · 1 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Notice the bold verbs: request, draft, propose. None of them say 'submit' or 'deploy'. That's deliberate."</li></ul>
+    <h4 class="n-next">Next</h4><p>"Let's watch one do it live."</p>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:48">
+  <div class="sc">
+    <div class="tag">Live demo · step 1</div>
+    <h2>What's wrong with this code?</h2>
+<pre><code><span class="c"># docs/registration_starter.py</span>
+def register(student_id, course):
+    return {'student_id': student_id, 'course': course, 'status': 'demo_registered'}</code></pre>
+    <details><summary>Reveal</summary><ul class="big">
+      <li><code>register('', 'AI')</code> succeeds: blank ID</li>
+      <li><code>register('S1', 'Astrology')</code> succeeds: unknown course</li>
+      <li>"AI" ≠ "Artificial Intelligence": no alias handling</li>
+      <li>No tests</li></ul></details>
+  </div>
+  <aside class="notes">
+    <div class="t">9:48 · 2 min</div>
+    <h4 class="n-ask">Ask</h4><ul><li>"Give me inputs that would break this." Collect 3–4 answers, then reveal.</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Switch to VS Code. Scratch copy + <code>git init</code> done beforehand.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:50">
+  <div class="sc">
+    <div class="tag">Live demo · step 2</div>
+    <h2>Give the agent a precise goal</h2>
+<pre><code>Inspect the starter and the catalogue. Propose a plan to reject blank
+student IDs and unknown courses, normalize course aliases, and add tests
+for valid and invalid registrations. Change only the starter and its
+tests. Do not execute commands without review. Show the diff.</code></pre>
+    <div class="flow"><span>Paste prompt</span><i>›</i><span class="human">Approve plan</span><i>›</i><span>Agent edits</span><i>›</i><span class="human">Review diff</span><i>›</i><span>Run tests</span></div>
+  </div>
+  <aside class="notes">
+    <div class="t">9:50 · 7 min · live</div>
+    <h4 class="n-do">Do</h4>
+    <ol><li>Paste the prompt into Copilot / Cursor / Claude Code.</li>
+    <li><b>Stop at the plan.</b> Read it aloud. Ask "would you approve this?"</li>
+    <li>Let it edit. Show <code>git diff</code> line by line.</li>
+    <li>Run: <code>python -m sessions.s01_coding_agent</code></li></ol>
+    <h4 class="n-say">Say</h4><ul><li>Point out the constraints in the prompt: "change only…", "do not execute…". "Constraints are how you set permissions in words."</li></ul>
+    <h4 class="n-watch">If it goes wrong</h4><ul><li>Agent touched other files or invented a function? <b>Show it.</b> "This is why we review." Best moment of the session.</li>
+    <li>No Wi-Fi or login: show the saved screenshot, then the reference on the next slide.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:57">
+  <div class="sc">
+    <div class="tag">Live demo · step 3</div>
+    <h2>Compare with the reference</h2>
+<pre><code>def register(student_id: str, course: str) -&gt; dict:
+    if not isinstance(student_id, str) or not student_id.strip():
+        raise ValueError('Student ID required')
+    result = search_course(course)            <span class="c"># reuse existing lookup + aliases</span>
+    if 'error' in result: raise ValueError(result['error'])
+    return {'student_id': student_id.strip(), 'course': result['name'], 'status': 'demo_registered'}</code></pre>
+<pre><code>$ python -m sessions.s01_coding_agent
+{'student_id': 'ST001', 'course': 'Artificial Intelligence', 'status': 'demo_registered'}
+Expected validation: Student ID required</code></pre>
+  </div>
+  <aside class="notes">
+    <div class="t">9:57 · 1 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"'AI' came back as 'Artificial Intelligence' because the solution <b>reused</b> <code>search_course</code>. Good agents reuse what's already there."</li></ul>
+    <h4 class="n-ask">Ask</h4><ul><li>"Did our agent reuse it, or write new lookup code?"</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="9:58">
+  <div class="sc">
+    <div class="tag">Discuss</div>
+    <h2>What did the agent decide? What needed you?</h2>
+    <div class="grid">
+      <div class="card"><h3>Agent decided</h3><p>Which files to read, where checks go, error messages, which tests.</p></div>
+      <div class="card"><h3>Human judged</h3><p>Is the plan right? Unrelated files touched? Tests cover edges? Never share keys.</p></div>
+    </div>
+    <p class="huge">Agents replace typing, not thinking.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">9:58 · 2 min · wrap</div>
+    <h4 class="n-ask">Exit check (pick 2 students)</h4>
+    <ul><li>"Name the six steps of the loop."</li><li>"One example each of chatbot, RAG, agent."</li><li>"Why a step limit?"</li></ul>
+    <h4 class="n-say">Myths to kill</h4>
+    <ul><li>"The AI ran tests so it's correct." No: tests only prove what they check.</li>
+    <li>"The model executes tools." No: it asks, your program executes.</li></ul>
+    <h4 class="n-next">Transition</h4><p>"An agent is only as good as what it knows. Next: how to give it <i>your</i> college's knowledge."</p>
+  </aside>
+</section>
+
+<script src="../assets/interactive.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

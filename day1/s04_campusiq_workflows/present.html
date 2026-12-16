@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present: CampusIQ Workflows</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<section class="slide title" data-time="12:00">
+  <div class="sc">
+    <div class="section-no">04</div>
+    <h1>Build CampusIQ with AI Workflows</h1>
+    <p class="big">Reading + acting + a web UI = one intelligent campus app.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">12:00 · 50 min · last slot before lunch</div>
+    <h4 class="n-do">Do</h4><ul><li>Start <code>python -m streamlit run app.py</code> now in a background terminal so it's warm.</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"We have RAG and we have tools. Real users don't run Python scripts. Let's give them an app."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:01">
+  <div class="sc">
+    <div class="tag">Design choice</div>
+    <h2>Workflow or agent?</h2>
+    <div class="grid">
+      <div class="card"><h3>🚆 Workflow</h3><p><b>You</b> fix the steps in code. Predictable, cheap, easy to test.</p></div>
+      <div class="card"><h3>🛺 Agent</h3><p>The <b>model</b> picks steps at runtime. Flexible, costlier, harder to test.</p></div>
+    </div>
+    <p class="big">CampusIQ: fixed routing, agent only inside the action branch.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">12:01 · 5 min</div>
+    <h4 class="n-say">Say: railway vs auto-rickshaw</h4>
+    <ul><li>"A workflow is a railway. The train only goes where tracks are laid. Reliable."</li>
+    <li>"An agent is an auto-rickshaw. It takes any road: great for odd destinations, risky if the driver gets creative."</li>
+    <li>"Good systems lay tracks for common routes and call an auto for the last stretch."</li></ul>
+    <h4 class="n-ask">Ask</h4><ul><li>"Learning resources for a course: workflow or agent?" (workflow, the catalogue already has the answer)</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:06">
+  <div class="sc">
+    <div class="tag">Architecture</div>
+    <h2>Follow a request through CampusIQ</h2>
+    <div class="flow" data-scenario='[
+ {"i":0,"l":"Journey 1 · Academic question","t":"Student picks <b>Academic Q&amp;A</b>: “What are the AI elective prerequisites?”"},
+ {"i":1,"t":"<code>if page == &#39;Academic Q&amp;A&#39;</code>. Plain code routes it. No AI."},
+ {"i":2,"t":"<code>answer(q)</code> from <code>rag.py</code>"},
+ {"i":3,"t":"<code>[policy.pdf p.1] AI elective: minimum 60 marks…</code>"},
+ {"i":4,"t":"Answer + sources. Read-only, so no approval needed."},
+ {"i":0,"l":"Journey 2 · Support action","t":"<b>Support ticket</b>: AI, 72, <i>Check and draft</i>"},
+ {"i":1,"t":"<code>elif page == &#39;Support ticket&#39;</code>"},
+ {"i":2,"t":"<code>support_workflow(&#39;AI&#39;, 72)</code>. (The AI-tool-agent page lets the model choose steps instead.)"},
+ {"i":3,"t":"<code>check_eligibility</code>: minimum 60 from courses.json → eligible"},
+ {"i":4,"t":"Draft saved in <code>st.session_state</code>, pending_approval"},
+ {"i":5,"t":"<b>Approve</b> → <code>decide_ticket</code> → DEMO-xxxxxxxx · Reject → rejected"}
+]'><span data-d="<code>app.py</code>: title, mode caption, sidebar with 6 pages.">Streamlit UI</span><i>›</i><span data-d="<code>app.py</code>: plain <code>if/elif</code> on the sidebar choice.">Routing</span><i>›</i><span data-d="<code>rag.py</code> answer · <code>agent.py</code> run_agent · <code>tools.support_workflow</code>">RAG or agent</span><i>›</i><span data-d="<code>data/*</code> + <code>tools.py</code>">Docs / tools</span><i>›</i><span class="hl" data-d="<code>st.write</code> / <code>st.json</code>; drafts in <code>st.session_state</code>.">Answer or draft</span><i>›</i><span class="human" data-d="Approve / Reject → <code>decide_ticket</code>. The only path that creates a ticket.">Human approves</span></div>
+  </div>
+  <aside class="notes">
+    <div class="t">12:06 · 5 min</div>
+    <h4 class="n-do">Do</h4><ul><li>▶ Play both journeys. Then click each box: it names the file. Students should learn to navigate the repo by this map.</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"Nothing new in the boxes. Sessions 2 and 3 built them. Today is about wiring."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:11">
+  <div class="sc">
+    <div class="tag">The trick</div>
+    <h2>RAG becomes just another tool</h2>
+<pre><code>def search_policy(question: str) -&gt; str:
+    """Retrieve fictional campus policy passages with citations."""
+    return '\n'.join(f'[{s}] {t}' for s, t in retrieve(question)) or 'No evidence found.'
+
+tools = [search_course, check_eligibility, draft_ticket, search_policy]</code></pre>
+    <div class="grid">
+      <div class="card"><h3>Knowledge tools</h3><p>search_policy · search_course</p></div>
+      <div class="card"><h3>Action tools</h3><p>check_eligibility · draft_ticket</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="t">12:11 · 3 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Session 2's whole pipeline is now one function the agent can call whenever it needs a rule. That's composition."</li>
+    <li>"The 60-mark threshold still comes from data, not from retrieved text the model paraphrased."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:14">
+  <div class="sc">
+    <div class="tag">Live demo</div>
+    <h2>Run the app</h2>
+<pre><code>python -m streamlit run app.py
+<span class="c"># → http://localhost:8501   (busy? add --server.port 8502)</span></code></pre>
+    <div class="grid">
+      <div class="card"><h3>Academic Q&amp;A</h3><p>RAG with sources</p></div>
+      <div class="card"><h3>Learning resources</h3><p>Catalogue lookup</p></div>
+      <div class="card"><h3>Support ticket</h3><p>Check → draft → approve</p></div>
+      <div class="card"><h3>AI tool agent</h3><p>Online only</p></div>
+      <div class="card"><h3>Multi-agent team</h3><p>After lunch</p></div>
+      <div class="card"><h3>Scholarship</h3><p>Challenge preview</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="t">12:14 · 6 min · live</div>
+    <h4 class="n-do">Do</h4><ol><li>Switch to the browser. Tour the sidebar once.</li>
+    <li>Academic Q&amp;A → default question → show answer + sources JSON.</li>
+    <li>Support ticket → AI, 72 → Check and draft → Approve → receipt.</li></ol>
+    <h4 class="n-watch">Watch</h4><ul><li>First launch asks for an email in the terminal; press Enter.</li><li>Offline "AI tool agent" shows an info box. Expected.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:20">
+  <div class="sc">
+    <div class="tag">How Streamlit thinks</div>
+    <h2>Every click reruns the whole script</h2>
+    <div class="widget"><div data-widget="rerun"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="t">12:20 · 6 min</div>
+    <h4 class="n-do">Do</h4><ol><li>Page loads → Check and draft → Approve. Show session_state changing.</li>
+    <li>Untick <i>use st.session_state</i>, repeat. Approve does nothing because the draft is gone.</li></ol>
+    <h4 class="n-say">Say</h4><ul><li>"Streamlit has no memory between clicks except <code>st.session_state</code>. You'll hit this bug in the challenge, so remember this slide."</li>
+    <li>"<code>.pop('draft')</code> after a decision means double-clicking Approve can't create two tickets."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:26">
+  <div class="sc">
+    <div class="tag">Code · app.py</div>
+    <h2>Routing is just if/elif</h2>
+<pre><code>page = st.sidebar.radio('Choose workflow', [...])
+try:
+    if page == 'Academic Q&amp;A':
+        ...
+        result = answer(q); st.write(result['answer']); st.json(result['sources'])
+    elif page == 'Support ticket':
+        if st.button('Check and draft'):
+            st.session_state['draft'] = support_workflow(c, m).get('draft')
+        if st.session_state.get('draft'):
+            decision = True if a.button('Approve demo ticket') else False if b.button('Reject') else None
+            if decision is not None:
+                st.session_state['receipt'] = decide_ticket(st.session_state.pop('draft'), decision)
+except Exception as exc:
+    st.error(f'Workflow failed ({type(exc).__name__}). Check configuration...')</code></pre>
+  </div>
+  <aside class="notes">
+    <div class="t">12:26 · 4 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Routing by the user's choice, not by AI guessing intent. Could we let an LLM classify the question? Yes. Trade-off: flexible, but it can misroute."</li>
+    <li>"The <code>except</code> shows a friendly message and hides the stack trace, which could leak a key or a path."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:30">
+  <div class="sc">
+    <div class="tag">Lab · teams · 15 min</div>
+    <h2>Three journeys, then break it</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Journey</th><th>Do</th><th>Expect</th></tr>
+      <tr><td>Academic</td><td>"What are the prerequisites for the AI elective?"</td><td>60 marks · policy.pdf p.1</td></tr>
+      <tr><td>Resources</td><td>Learning resources → AI</td><td>Python functions, NumPy, Linear algebra</td></tr>
+      <tr><td>Support</td><td>AI, 72 → draft → Approve</td><td>DEMO-xxxxxxxx</td></tr>
+    </table></div>
+    <p class="big">Then try: marks 0 · 100 · Reject · empty question · hostel fee.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">12:30 · 15 min · walk the room</div>
+    <h4 class="n-do">Do</h4><ul><li>UI broken on a laptop? Fallback: <code>python -m sessions.s04_workflow</code> runs all three journeys in the terminal.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="12:45">
+  <div class="sc">
+    <div class="tag">Wrap</div>
+    <p class="huge">Good AI apps are mostly normal code with a few well-placed model calls.</p>
+    <ul class="big"><li>Where does the AI decide? Only the Q&amp;A answer and the agent page.</li>
+    <li>Missing for real use: login, real DB, audit log, evaluation, deployment → <b>Day 2</b></li></ul>
+  </div>
+  <aside class="notes">
+    <div class="t">12:45 · 5 min · then lunch</div>
+    <h4 class="n-ask">Exit check</h4><ul><li>"Workflow or agent: which is cheaper to test?" · "How did RAG get into the agent?" · "What does st.session_state do?"</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Remind: stop the app (Ctrl+C), laptops stay on. Back at 2:00 sharp.</li></ul>
+    <h4 class="n-next">Transition</h4><p>"After lunch: what if instead of one AI, we had a team of them?"</p>
+  </aside>
+</section>
+
+<script src="../assets/interactive.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

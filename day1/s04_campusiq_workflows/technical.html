@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusIQ AI Workflows</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / Session 04 · Technical reference · <a href="present.html">▶ Present this session</a></nav>
+<div class="kicker">Session 04 · 12:00–12:50 · 50 min</div>
+<h1>Build CampusIQ with AI Workflows</h1>
+<p class="lede">Goal: students put RAG and tools behind one Streamlit app, and understand when to use a fixed workflow and when to let an agent decide.</p>
+
+<section class="prep">
+<h2>Before this session</h2>
+<div class="fact"><b>This folder is self-contained:</b> <code>campusiq/</code>, <code>sessions/</code>, <code>data/</code>, <code>tests/</code>, <code>requirements.txt</code>, <code>requirements-ai.txt</code> and a <code>README.md</code>. Commands on this page run from <b>this folder</b>:
+<pre><code>cd s04_campusiq_workflows
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate      <span class="c"># or reuse the existing .venv</span>
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v</code></pre></div>
+<h3>Student prerequisites</h3>
+<ul>
+  <li>Sessions 2 and 3: <code>answer()</code>, <code>support_workflow()</code>, <code>decide_ticket()</code>.</li>
+  <li><code>if / elif / else</code> and <code>try / except</code>.</li>
+  <li>Python <b>imports between files</b> (<code>from campusiq.rag import answer</code>) and why we run <code>python -m ...</code> from the project root.</li>
+  <li>What a web page / localhost URL is. No HTML or JS needed.</li>
+</ul>
+<h3>Libraries</h3>
+<div class="table-wrap"><table>
+<tr><th>Package</th><th>Used for</th><th>Mode</th></tr>
+<tr><td><code>streamlit</code> ≥1.40</td><td>Web UI in pure Python: <code>st.sidebar.radio</code>, <code>st.button</code>, <code>st.json</code>, <code>st.session_state</code></td><td>offline + online</td></tr>
+<tr><td>Everything from Sessions 2–3</td><td>RAG, tools, agent</td><td>as before</td></tr>
+</table></div>
+<p><code>streamlit</code> is already in <code>requirements.txt</code>, so no extra install.</p>
+<h3>Trainer prep</h3>
+<ul>
+  <li>Start <code>python -m streamlit run app.py</code> once before class. The first launch asks for an email in the terminal, and pressing Enter skips it. Warn students.</li>
+  <li>Have <code>python -m streamlit run app.py --server.port 8502</code> ready in case 8501 is busy.</li>
+  <li>Pre-type the three journeys (section 7) in a notes file to paste.</li>
+  <li>If online mode is on, open the "AI tool agent" page once so the embedding index is warm. The first query is slow.</li>
+  <li>Just before lunch: remind students to leave laptops on with the app stopped (Ctrl+C).</li>
+</ul>
+<h3>Student prep</h3>
+<ul><li>App opens at <code>http://localhost:8501</code> and the Support ticket → Approve path works.</li></ul>
+</section>
+
+<h2>Run sheet</h2>
+<ol class="timeline">
+  <li><b>0–10 min</b><span>Workflow vs agent; CampusIQ architecture</span></li>
+  <li><b>10–30 min</b><span>Run the Streamlit app; walk through <code>app.py</code></span></li>
+  <li><b>30–45 min</b><span>Three user journeys, hands-on in teams</span></li>
+  <li><b>45–50 min</b><span>Review; preview after lunch</span></li>
+</ol>
+
+<h2>1. Workflow vs agent</h2>
+<div class="grid">
+  <div class="card"><h3>Workflow</h3><p>You decide the steps in code. Step 1, then step 2, always. Predictable, cheap, easy to test.</p></div>
+  <div class="card"><h3>Agent</h3><p>The model decides the steps at runtime. Flexible, handles messy requests, harder to test, costs more.</p></div>
+</div>
+<div class="say">A workflow is a railway: the train can only go where tracks are laid. An agent is an auto-rickshaw: it can take any road, which is great for odd destinations and risky if the driver gets creative. Good systems lay railway tracks for the common routes and only call an auto for the last stretch.</div>
+<p><b>CampusIQ's rule:</b> a deterministic workflow routes the request (which page did the user pick?), and an agent handles bounded decisions <i>inside</i> the action branch.</p>
+
+<h2>2. Architecture</h2>
+<div class="flow" data-scenario='[
+ {"i":0,"l":"Journey 1 · Academic question","t":"Student picks <b>Academic Q&amp;A</b> and types “What are the AI elective prerequisites?”"},
+ {"i":1,"t":"<code>if page == &#39;Academic Q&amp;A&#39;</code> → workflow branch. No AI used for routing."},
+ {"i":2,"t":"Calls <code>answer(q)</code> from <code>rag.py</code>."},
+ {"i":3,"t":"Retrieves <code>[policy.pdf p.1] AI elective: minimum 60 marks…</code>"},
+ {"i":4,"t":"Answer + sources shown with <code>st.json</code>. Read-only, so no approval needed. Journey ends."},
+ {"i":0,"l":"Journey 2 · Support action","t":"Student picks <b>Support ticket</b>, AI, 72, clicks <i>Check and draft</i>."},
+ {"i":1,"t":"<code>elif page == &#39;Support ticket&#39;</code>"},
+ {"i":2,"t":"<code>support_workflow(&#39;AI&#39;, 72)</code>. Fixed steps in offline mode; in the <b>AI tool agent</b> page the model chooses the steps."},
+ {"i":3,"t":"<code>check_eligibility</code> reads minimum 60 from courses.json → eligible."},
+ {"i":4,"t":"Draft stored in <code>st.session_state[&#39;draft&#39;]</code>, status pending_approval."},
+ {"i":5,"t":"Student clicks <b>Approve</b> → <code>decide_ticket(draft, True)</code> → DEMO-xxxxxxxx. Reject → status rejected."}
+]'><span data-d="<code>app.py</code>: title, caption showing offline/online mode, sidebar with 6 pages.">Streamlit UI</span><i>›</i><span data-d="<code>app.py</code>: a plain <code>if/elif</code> on the sidebar choice. Deterministic. Could be replaced by an LLM intent classifier (trade-off: flexible but can misroute).">Routing (sidebar choice)</span><i>›</i><span data-d="<code>campusiq/rag.py</code> (answer) or <code>campusiq/agent.py</code> (run_agent) or <code>tools.support_workflow</code> (fixed steps).">RAG or agent</span><i>›</i><span data-d="<code>data/*</code> via <code>load_documents</code>; <code>campusiq/tools.py</code>: search_course, check_eligibility, draft_ticket.">Policy docs / tools</span><i>›</i><span class="hl" data-d="Displayed with <code>st.write</code> / <code>st.json</code>. Drafts saved in <code>st.session_state</code>.">Answer or draft</span><i>›</i><span class="human" data-d="Approve / Reject buttons → <code>decide_ticket</code>. The only path that creates a (simulated) ticket.">Human approves</span></div>
+<p>Click a box to see which file implements it, or press ▶ Play to follow two real journeys through the app.</p>
+<p>Map each box to a file so students learn to navigate the repo:</p>
+<div class="table-wrap"><table>
+<tr><th>Box</th><th>File</th><th>Built in</th></tr>
+<tr><td>UI + routing</td><td><code>app.py</code></td><td>this session</td></tr>
+<tr><td>RAG</td><td><code>campusiq/rag.py</code></td><td>Session 2</td></tr>
+<tr><td>Tools</td><td><code>campusiq/tools.py</code></td><td>Session 3</td></tr>
+<tr><td>Agent</td><td><code>campusiq/agent.py</code></td><td>Session 3</td></tr>
+<tr><td>Config / mode / model</td><td><code>campusiq/config.py</code></td><td>—</td></tr>
+<tr><td>Multi-agent, challenge</td><td><code>team.py</code>, <code>challenge.py</code></td><td>Sessions 5, 6</td></tr>
+</table></div>
+
+<h2>3. RAG becomes a tool</h2>
+<p>The neat trick of this session: Session 2's retrieval is wrapped as just another tool, so the agent can look up policy whenever it needs to.</p>
+<pre><code><span class="c"># campusiq/agent.py</span>
+def search_policy(question: str) -&gt; str:
+    """Retrieve fictional campus policy passages with citations."""
+    return '\n'.join(f'[{s}] {t}' for s, t in retrieve(question)) or 'No evidence found.'
+
+tools = [tool(f) for f in (search_course, check_eligibility, draft_ticket, search_policy)]</code></pre>
+<p>Now the agent has <b>knowledge tools</b> (search_policy, search_course) and <b>action tools</b> (check_eligibility, draft_ticket). Keep authoritative rules (the 60-mark threshold) in data, separate from generated text.</p>
+
+<h2>4. Functional requirements</h2>
+<div class="grid">
+  <div class="card"><h3>Academic Q&amp;A</h3><p>Answer from course and policy docs, with citations.</p></div>
+  <div class="card"><h3>Recommendations</h3><p>Suggest learning resources for a course.</p></div>
+  <div class="card"><h3>Controlled actions</h3><p>Check eligibility, prepare a simulated ticket.</p></div>
+  <div class="card"><h3>Safety</h3><p>Validate inputs, no unsupported claims, approval before submission.</p></div>
+</div>
+
+<h2>5. Run the app</h2>
+<pre><code>python -m pip install -r requirements.txt   <span class="c"># if not done</span>
+python -m streamlit run app.py
+<span class="c"># open http://localhost:8501 — stop with Ctrl+C</span></code></pre>
+<p>Sidebar pages: <i>Academic Q&amp;A · Learning resources · Support ticket · AI tool agent · Multi-agent team · Scholarship challenge</i>.</p>
+<div class="note">"AI tool agent" only works in online mode. In offline mode it shows an info message telling students to use "Support ticket" instead. Port busy? <code>--server.port 8502</code>.</div>
+
+<h2>6. Walk through <code>app.py</code></h2>
+<p>Streamlit reruns the whole script top to bottom on every click. That's the one idea students need to understand the code.</p>
+<pre><code>page = st.sidebar.radio('Choose workflow', ['Academic Q&amp;A', 'Learning resources',
+                        'Support ticket', 'AI tool agent', 'Multi-agent team', 'Scholarship challenge'])
+try:
+    if page == 'Academic Q&amp;A':                         <span class="c"># routing = a plain if/elif</span>
+        q = st.text_input('Question', 'What is the attendance requirement?')
+        if st.button('Retrieve answer') and q.strip():
+            result = answer(q); st.write(result['answer']); st.json(result['sources'])
+    elif page == 'Support ticket':
+        ...
+        if st.button('Check and draft'):
+            result = support_workflow(c, m)
+            st.session_state['draft'] = result.get('draft')     <span class="c"># survives the rerun</span>
+        if st.session_state.get('draft'):
+            st.json(st.session_state['draft']); a, b = st.columns(2)
+            decision = True if a.button('Approve demo ticket') else False if b.button('Reject') else None
+            if decision is not None:
+                st.session_state['receipt'] = decide_ticket(st.session_state.pop('draft'), decision)
+                st.rerun()
+    ...
+except Exception as exc:
+    st.error(f'Workflow failed ({type(exc).__name__}). Check configuration, dependencies and model access.')</code></pre>
+<div class="widget"><div class="wt">Interactive: what happens on each Streamlit rerun</div><div data-widget="rerun"></div></div>
+<p>Click <i>Page loads → Check and draft → Approve</i>. Then untick <i>use st.session_state</i> and repeat: the Approve click finds no draft. That's the bug students will hit in their own pages in Session 6.</p>
+<ul>
+  <li><b>Routing is an if/elif on the user's choice</b>, not the AI guessing intent. Simple and predictable. (Possible extension: let an LLM classify the question. Discuss the trade-off.)</li>
+  <li><b><code>st.session_state</code></b> is Streamlit's memory between reruns. Without it, the draft would vanish the moment you click Approve.</li>
+  <li><b><code>.pop('draft')</code></b> removes the draft after a decision, so double-clicking Approve can't create two tickets.</li>
+  <li><b>The <code>except</code> block</b> shows a friendly error and hides the stack trace (which could contain a key or path).</li>
+</ul>
+
+<h2>7. Three journeys (teams do these hands-on)</h2>
+<div class="table-wrap"><table>
+<tr><th>Journey</th><th>Page + input</th><th>Expected</th></tr>
+<tr><td>Academic question</td><td>Academic Q&amp;A: "What are the prerequisites for the AI elective?"</td><td>"AI elective: minimum 60 marks…" cited to policy.pdf p.1, plus resources from faq.txt line 4</td></tr>
+<tr><td>Learning resources</td><td>Learning resources: AI</td><td>Python functions, NumPy, Linear algebra</td></tr>
+<tr><td>Support action</td><td>Support ticket: AI, 72 → Check and draft → Approve</td><td>Eligible; draft pending; then simulated_created with DEMO-xxxxxxxx</td></tr>
+</table></div>
+<p>Then have each team try to break it: marks 0, marks 100, Reject instead of Approve, an empty question, a question about something not in the docs.</p>
+<p>CLI version of all three, if the UI misbehaves: <code>python -m sessions.s04_workflow</code>.</p>
+
+<h2>8. Discussion</h2>
+<details><summary>Where in CampusIQ does the AI actually make decisions?</summary>
+<p>Online mode only: generating the Q&amp;A answer from evidence, and the "AI tool agent" page choosing which tools to call. Everything else (routing, eligibility, approval) is plain code. That's intentional.</p></details>
+<details><summary>Why is "Learning resources" just a lookup, with no LLM?</summary>
+<p>Because the catalogue already has the answer. Calling an LLM would add cost and latency and the chance of making something up, with no benefit. Use AI where it adds value.</p></details>
+<details><summary>What's missing before real students could use this?</summary>
+<p>Login, a real ticket database, an audit log of approvals, rate limiting, evaluation of answer quality, deployment. Day 2 covers evaluation, deployment and monitoring.</p></details>
+
+<h2>Misconceptions to correct</h2>
+<div class="myth"><b>Myth:</b> "An AI app means every feature calls the LLM."<br><b>Reality:</b> Good AI apps are mostly normal code with a few well-placed model calls.</div>
+<div class="myth"><b>Myth:</b> "Streamlit keeps variables between clicks."<br><b>Reality:</b> Every click reruns the script from scratch. Only <code>st.session_state</code> survives.</div>
+
+<h2>Exit check</h2>
+<ol>
+  <li>Workflow or agent: which is cheaper to test? Which handles messy requests better?</li>
+  <li>How did RAG get into the agent?</li>
+  <li>What does <code>st.session_state</code> do here?</li>
+</ol>
+
+<footer class="pager"><a href="../s03_agentic_ai/technical.html">← Session 03</a><a href="../s05_multi_agent/technical.html">Session 05: Multi-agent →</a></footer>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present: Mini Challenge</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<section class="slide title" data-time="3:00">
+  <div class="sc">
+    <div class="section-no">06</div>
+    <h1>Mini Challenge: Autonomous Campus Assistant</h1>
+    <p class="big">Add one capability to CampusIQ. Test it at the edges. Demo it, including what it can't do.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">3:00 · 60 min</div>
+    <h4 class="n-do">Decide before this slide</h4><ul><li>Demo format: all teams 90 s, or 3–4 on the projector + desk scoring.</li><li>Demo order written on the board.</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"You've seen every building block: documents, retrieval, tools, validation, approval, roles. Now your team adds one."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:01">
+  <div class="sc">
+    <div class="tag">What we judge</div>
+    <p class="huge">A small feature with good tests beats a big one that breaks on stage.</p>
+    <ul class="big"><li>Does it work?</li><li>Does it cite its source?</li><li>What does it do with bad input?</li></ul>
+  </div>
+  <aside class="notes">
+    <div class="t">3:01 · 1 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Nobody gets extra marks for complexity. You get marks for working, grounded and safe."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:02">
+  <div class="sc">
+    <div class="tag">Pick one</div>
+    <h2>Four challenges</h2>
+    <div class="grid">
+      <div class="card"><h3>A · Scholarship</h3><p>Rules + eligibility check. <b>Reference solution exists</b>, so it's the safest pick.</p></div>
+      <div class="card"><h3>B · Exam FAQ</h3><p>Add exam rules to faq.txt, answer via RAG, handle unknowns.</p></div>
+      <div class="card"><h3>C · Recommender</h3><p>Interest + marks → matching courses from the catalogue.</p></div>
+      <div class="card"><h3>D · Support triage</h3><p>Classify academic/technical → draft → approval.</p></div>
+    </div>
+    <p class="sub">All four work fully offline. A dead API key can't sink your team.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">3:02 · 2 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Unsure? Pick A. You can still score full marks with A if your tests and demo are good."</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Starter code for B/C/D is in the technical page (section 5). Project it if teams ask.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:04">
+  <div class="sc">
+    <div class="tag">The pattern to copy</div>
+    <h2>Reference: scholarship</h2>
+<pre><code>def scholarship(marks: int, attendance: int) -&gt; dict:
+    if any(type(x) is not int or not 0 &lt;= x &lt;= 100 for x in (marks, attendance)):
+        return {'error': 'Both values must be integers from 0 to 100'}       <span class="c"># validate</span>
+    return {'eligible': marks &gt;= 80 and attendance &gt;= 75,                   <span class="c"># rule from policy</span>
+            'source': 'policy.pdf p.1'}                                     <span class="c"># cite</span></code></pre>
+<pre><code>$ python -m sessions.s06_challenge
+80 75  {'eligible': True,  'source': 'policy.pdf p.1'}
+79 75  {'eligible': False, ...}       <span class="c"># boundary on marks</span>
+80 74  {'eligible': False, ...}       <span class="c"># boundary on attendance</span>
+120 90 {'error': 'Both values must be integers from 0 to 100'}</code></pre>
+  </div>
+  <aside class="notes">
+    <div class="t">3:04 · 4 min</div>
+    <h4 class="n-say">Say</h4><ul><li>"Five lines, and it ticks every rubric box: validates, cites, tests the boundary on <b>both</b> conditions."</li>
+    <li>"Whatever you build, match this shape: validate → look up trusted data → return a dict with a source."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:08">
+  <div class="sc">
+    <div class="tag">How to work · 60 min</div>
+    <h2>Plan</h2>
+    <div class="flow"><span data-d="<b>0–10 min</b>: pick A–D, write 3 acceptance criteria, assign Researcher / Coder / Tester / Presenter.">Pick &amp; spec</span><i>›</i><span data-d="Researcher adds the fictional rule to <code>data/</code>. The rule lives in data, not in a prompt.">Add data</span><i>›</i><span data-d="<b>10–35 min</b>: function in <code>campusiq/</code>. Coding assistant allowed. Review the diff.">Implement</span><i>›</i><span data-d="One sidebar entry + one <code>elif</code> in <code>app.py</code>. Use <code>st.session_state</code> for approvals.">Wire into app</span><i>›</i><span data-d="<b>35–50 min</b>: happy, boundary, invalid, missing evidence, reject. Add to tests/test_core.py and run.">Test edges</span><i>›</i><span class="human" data-d="<b>50–60 min</b>: what / flow / live / tests / limitation.">Demo</span></div>
+<pre><code><span class="c"># app.py</span>
+page = st.sidebar.radio('Choose workflow', [..., 'My feature'])
+elif page == 'My feature':
+    if st.button('Run'): st.json(my_function(...))
+
+python -m unittest discover -s tests -v</code></pre>
+  </div>
+  <aside class="notes">
+    <div class="t">3:08 · 2 min, then teams build</div>
+    <h4 class="n-say">Say</h4><ul><li>"Tester: write the test cases <b>first</b>, before the coder finishes."</li></ul>
+    <h4 class="n-watch">Common blockers (walk the room 3:10–3:35)</h4>
+    <ul><li>Running from inside <code>sessions/</code> → ModuleNotFoundError.</li>
+    <li>Edited data but didn't restart Streamlit → old answers.</li>
+    <li>Approve button "does nothing" → no <code>st.session_state</code> (Session 4's rerun slide).</li>
+    <li>Broke app.py → restore from the backup copy.</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:35">
+  <div class="sc">
+    <div class="tag">Before you demo · checklist</div>
+    <h2>Test the edges</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Case</th><th>Example</th></tr>
+      <tr><td>Happy path</td><td>Normal input, right answer</td></tr>
+      <tr><td>Boundary</td><td>Exactly at the threshold and one below</td></tr>
+      <tr><td>Invalid</td><td>Out of range, wrong type, empty</td></tr>
+      <tr><td>Missing evidence</td><td>Honest "don't know"</td></tr>
+      <tr><td>Approval</td><td>Reject → nothing created</td></tr>
+    </table></div>
+  </div>
+  <aside class="notes">
+    <div class="t">3:35 · announce, then teams test until 3:50</div>
+    <h4 class="n-say">Say</h4><ul><li>"25 minutes in. If your feature works for the happy path, stop adding and start testing."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:45">
+  <div class="sc">
+    <div class="tag">Score yourself</div>
+    <h2>Rubric · 100 points</h2>
+    <div data-widget="rubric"></div>
+  </div>
+  <aside class="notes">
+    <div class="t">3:45 · 2 min</div>
+    <h4 class="n-do">Do</h4><ul><li>Tick boxes live for one volunteer team to show how scoring works.</li></ul>
+    <h4 class="n-say">Say</h4><ul><li>"Grounding means the rule is in data and the answer says where. A rule hardcoded in a prompt doesn't count."</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:50">
+  <div class="sc">
+    <div class="tag">Demo · 2–3 min per team</div>
+    <h2>Your demo script</h2>
+    <ol class="big">
+      <li><b>What</b>: one sentence</li>
+      <li><b>Flow</b>: Question › Retrieve › Tool › Answer › Approve</li>
+      <li><b>Live</b>: one happy path, one edge case</li>
+      <li><b>Tests</b>: show unittest output</li>
+      <li><b>Limitation</b>: one thing it can't do</li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <div class="t">3:50 · 10 min of demos</div>
+    <h4 class="n-say">Say</h4><ul><li>"Saying what your system can't do isn't weakness. In industry, the engineer who knows the limits is the one people trust."</li></ul>
+    <h4 class="n-do">Do</h4><ul><li>Strict timer. Score with the rubric while they present.</li>
+    <li>One question per team, ideally: "What happens if I type 120?"</li></ul>
+  </aside>
+</section>
+
+<section class="slide" data-time="3:58">
+  <div class="sc">
+    <div class="tag">Day 1 recap</div>
+    <h2>What you built today</h2>
+    <div class="grid">
+      <div class="card"><h3>RAG</h3><p>Evidence, sources, honest unknowns</p></div>
+      <div class="card"><h3>Agents</h3><p>Model asks, code validates and executes</p></div>
+      <div class="card"><h3>Workflows</h3><p>Fixed routes + model only where needed</p></div>
+      <div class="card"><h3>Multi-agent</h3><p>Narrow roles, clear hand-offs, human review</p></div>
+    </div>
+    <p class="big"><b>Tomorrow:</b> MCP · evaluation · prompt injection · Docker · deploy · monitor cost.</p>
+  </div>
+  <aside class="notes">
+    <div class="t">3:58 · 2 min · close</div>
+    <h4 class="n-say">Say</h4><ul><li>Repeat the five ideas: "Model suggests, program decides. Evidence before answers. Similar ≠ correct. Humans approve state changes. Test the edges."</li>
+    <li>"Keep your folder. Tomorrow we deploy it."</li></ul>
+  </aside>
+</section>
+
+<script src="../assets/interactive.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 For students on Windows 10/11. Takes about 10 minutes, plus the download time for online mode. Every session folder (`s01_…` to `s06_…`) is set up the same way, separately.
 
+> **Can't get it running? Use Google Colab instead, no install needed:** open https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_rag_colab.ipynb, sign in with Google, and run the cells top to bottom. It's the full RAG pipeline from Session 2.
+
 ## 1. Install Python 3.12 (once)
 
 Download it from https://www.python.org/downloads/windows/ and pick **Python 3.12.x, Windows installer (64-bit)**.

@@ -29,3 +29,6 @@ python -m pip install -r requirements-ai.txt
 cp .env.example .env   # set CAMPUS_MODE=online, GROQ_API_KEY, LLM_MODEL
 ```
 Large download (PyTorch). Install the day before. Never commit `.env`.
+
+## No setup? Use Colab
+Step-by-step student notebook: https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_rag_colab.ipynb

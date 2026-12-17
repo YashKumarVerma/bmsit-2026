@@ -23,11 +23,15 @@
 <tr><th>Key</th><th>In the deck</th></tr>
 <tr><td><code>→</code> / <code>Space</code> / <code>PageDown</code></td><td>Next slide (clicker-friendly)</td></tr>
 <tr><td><code>←</code> / <code>PageUp</code></td><td>Previous slide</td></tr>
-<tr><td><code>N</code></td><td>Hide or show presenter notes. <b>Hide them when mirroring to the projector</b>, show them on your own screen when extended.</td></tr>
+<tr><td><code>P</code></td><td>Open the <b>presenter window</b>: notes, slide preview and next slide title. It follows the main deck.</td></tr>
+<tr><td><code>N</code></td><td>Show or hide notes in the main deck (hidden by default, for rehearsal only)</td></tr>
 <tr><td><code>F</code></td><td>Full screen</td></tr>
 <tr><td>Bottom bar</td><td>Slide counter, elapsed time (starts on your first slide change; click to reset), and the planned clock time for the current slide</td></tr>
 </table></div>
-<p><b>Projector setup that works best:</b> extend the display (don't mirror) and open the deck twice: one window on the projector with notes off (<code>N</code>), one on your laptop with notes on. The two windows stay in sync: move slides in either one and the other follows.</p>
+<p><b>Projector setup:</b> extend the display, don't mirror (macOS: System Settings → Displays → projector → "Use as Extended display"). Drag the deck to the projector and press <code>F</code>. Press <code>P</code> and keep the presenter window on your laptop. Arrow keys work in either window. If the room forces mirroring, every window is visible, so keep the presenter window closed and read the notes from your phone or a printout of <code>technical.html</code>.</p>
+
+<p><b>Trainer prep:</b> <a href="prep.html">prep.html</a> covers RAG, embeddings, chunking, overlap, vector stores, tool calling, agents, when to use what, and answers to hard student questions. Read it the night before.</p>
+<p><b>Trainer handbook:</b> <code>HANDBOOK.md</code> maps every demo to the file, line and command to use, and lists fixes for things that break during a demo.</p>
 
 <h2>Live demo notebook</h2>
 <p><code>notebooks/campusiq_day1_demos.ipynb</code> runs the real embedding model, so students see actual matches and scores. Each demo is a form: type a question or move a slider, then press ▶. Code is hidden. Open it in Google Colab (File → Upload notebook) or Jupyter. Run ⚙️ Setup first. No API key is needed except for the 🤖 optional cells. It's saved with outputs, so it still shows results if Wi-Fi fails.</p>
@@ -84,7 +88,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 python -m unittest discover -s tests -v   <span class="c"># expect: Ran 10 tests ... OK</span></code></pre>
-<p>Windows commands are in <code>CampusIQ_Day1/README.md</code>.</p>
+<p><b>Windows:</b> step-by-step guide with fixes for common errors in <code>SETUP_WINDOWS.md</code> (Python install, PowerShell execution policy, VC++ runtime for PyTorch, long paths, firewall).</p>
 
 <h2>Prerequisites you can assume (and can't)</h2>
 <div class="grid">

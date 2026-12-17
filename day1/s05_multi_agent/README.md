@@ -11,6 +11,8 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
+Windows: see [`../SETUP_WINDOWS.md`](../SETUP_WINDOWS.md) for PowerShell/cmd commands and fixes.
+
 A `.venv` may already exist here from the trainer laptop. Students should create their own.
 
 ## Run (from this folder)

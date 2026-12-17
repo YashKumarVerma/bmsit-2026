@@ -191,3 +191,11 @@ body.no-notes .slide .notes { display: none; }
 .sessions .links { display: flex; gap: 14px; margin-top: 10px; font-size: 15px; }
 .sessions .links a { text-decoration: none; font-weight: 600; }
 .sessions .links a.go { background: var(--accent); color: var(--bg); padding: 3px 12px; border-radius: 6px; }
+.slide .by { margin-top: 2.2em; color: var(--muted); font-size: clamp(15px, 1.3vw, 20px); letter-spacing: .04em; }
+/* presenter window: small slide preview left, big notes right */
+body.presenter .slide { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+body.presenter .slide .sc { zoom: .6; }
+body.presenter .slide .notes { font-size: 19px; }
+body.presenter .deck-bar [data-a=pv], body.presenter .deck-bar [data-a=notes] { display: none; }
+.n-upnext { margin-top: 18px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--muted); font-size: .9em; }
+body.audience .deck-bar { opacity: .25; transition: opacity .2s; } body.audience .deck-bar:hover { opacity: 1; }

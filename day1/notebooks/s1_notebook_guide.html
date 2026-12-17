@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Agent Notebook Walkthrough</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  main { max-width: 960px; }
+  .cell { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 18px 20px; margin: 22px 0; }
+  .cell > h3 { margin: 0 0 4px; }
+  .cell .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  svg.dg { width: 100%; height: auto; display: block; margin: 8px 0; }
+  .dg text { fill: var(--ink); font: 13px system-ui, sans-serif; }
+  .dg .sm { font-size: 11px; fill: var(--muted); }
+  .dg .b { font-weight: 700; }
+  .dg .box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+  .dg .soft { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg .good { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.5; }
+  .dg .bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; }
+  .dg .warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+  .dg .gt { fill: var(--good); } .dg .bt { fill: var(--bad); } .dg .wt { fill: var(--warn); } .dg .at { fill: var(--accent); }
+  .dg .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .dg .lna { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .dg .dash { stroke: var(--muted); stroke-dasharray: 4 4; fill: none; }
+  .dg .barbg { fill: var(--code-bg); }
+  .dg .barfg { fill: var(--accent); }
+  .out { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; margin: 8px 0; }
+  .out .ok { color: var(--good); } .out .no { color: var(--bad); }
+  .mini { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .mini a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); background: var(--surface); }
+  .mini a:hover { border-color: var(--accent); }
+  .btn { display: inline-block; background: var(--accent); color: var(--bg); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  h2 { scroll-margin-top: 52px; }
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / <a href="../s01_beyond_ai_coding/technical.html">Session 01</a> / Notebook walkthrough</nav>
+<div class="kicker">Session 01 · Student notebook explained</div>
+<h1>Work with an AI coding agent, cell by cell</h1>
+<p class="lede">What every cell in <code>campusiq_s1_coding_agent_colab.ipynb</code> does, drawn as a picture, with the output students will see and what to say while it runs.</p>
+<p><a class="btn" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s1_coding_agent_colab.ipynb">▶ Open the notebook in Colab</a></p>
+
+<nav class="mini">
+  <a href="#big">Big picture</a><a href="#s0">0 Setup</a><a href="#s1">1 Catalogue</a><a href="#s2">2 Helper</a><a href="#s3">3 Starter</a><a href="#s4">4 Tests</a><a href="#s5">5 Prompt</a><a href="#key">🔑 Key</a><a href="#s6">6 AI fix</a><a href="#s7">7 Review</a><a href="#s8">8 Reference</a><a href="#s9">9 Who did what</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="big">The big picture</h2>
+<p>The notebook is the live demo from the session, made small enough to run in a browser. One broken function, <code>register()</code>, goes through the full loop: spot the bugs, write tests that define "correct", ask an AI for a fix, read the fix before running it, and let the tests decide.</p>
+
+<svg class="dg" viewBox="0 0 900 270" role="img" aria-label="Pipeline: starter code, find bugs, write tests, prompt, AI writes a fix, review gate, tests decide, compare with reference">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="22" class="b">YOU · define the problem</text>
+  <rect x="10" y="34" width="190" height="56" rx="8" class="box"/><text x="105" y="58" text-anchor="middle">Starter code</text><text x="105" y="76" text-anchor="middle" class="sm">§3 register() with no checks</text>
+  <rect x="240" y="34" width="190" height="56" rx="8" class="bad"/><text x="335" y="58" text-anchor="middle">Find the bugs</text><text x="335" y="76" text-anchor="middle" class="sm">§3 bad input gets "registered"</text>
+  <rect x="470" y="34" width="190" height="56" rx="8" class="warn"/><text x="565" y="58" text-anchor="middle">Write tests</text><text x="565" y="76" text-anchor="middle" class="sm">§4 starter scores 0/4</text>
+  <rect x="700" y="34" width="190" height="56" rx="8" class="box"/><text x="795" y="58" text-anchor="middle">Prompt</text><text x="795" y="76" text-anchor="middle" class="sm">§5 goal + rules + limits</text>
+  <path d="M200 62 H236" class="ln" marker-end="url(#ar)"/><path d="M430 62 H466" class="ln" marker-end="url(#ar)"/><path d="M660 62 H696" class="ln" marker-end="url(#ar)"/>
+  <path d="M795 90 V150" class="ln" marker-end="url(#ar)"/>
+  <text x="10" y="142" class="b">AI writes · YOU judge</text>
+  <rect x="700" y="154" width="190" height="56" rx="8" class="soft"/><text x="795" y="178" text-anchor="middle" class="b">AI writes a fix</text><text x="795" y="196" text-anchor="middle" class="sm">§6 text only, not run</text>
+  <rect x="470" y="154" width="190" height="56" rx="8" class="warn"/><text x="565" y="178" text-anchor="middle" class="b">Human review gate</text><text x="565" y="196" text-anchor="middle" class="sm">§7 APPROVED = True ?</text>
+  <rect x="240" y="154" width="190" height="56" rx="8" class="good"/><text x="335" y="178" text-anchor="middle" class="b">Tests decide</text><text x="335" y="196" text-anchor="middle" class="sm">§7 run_tests(agent's code)</text>
+  <rect x="10" y="154" width="190" height="56" rx="8" class="box"/><text x="105" y="178" text-anchor="middle">Compare</text><text x="105" y="196" text-anchor="middle" class="sm">§8 reference scores 4/4</text>
+  <path d="M700 182 H664" class="ln" marker-end="url(#ar)"/><path d="M470 182 H434" class="ln" marker-end="url(#ar)"/><path d="M240 182 H204" class="ln" marker-end="url(#ar)"/>
+  <path d="M795 210 V244 H105 V214" class="dash" marker-end="url(#ar)"/><text x="450" y="260" class="sm" text-anchor="middle">no Groq key? §6 and §7 skip, go straight to §8</text>
+</svg>
+<div class="say">"In the old way, you type the code and the computer checks nothing. In this way, the AI types the code. Your job moves to the two ends: say clearly what you want, and check what comes back."</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0 · Setup</h2>
+
+<div class="cell">
+<span class="tag">Cell 0 · download</span>
+<h3>Fetch the course catalogue</h3>
+<div class="two">
+<svg class="dg" viewBox="0 0 420 150" role="img" aria-label="Download courses.json from GitHub into the data folder">
+  <defs><marker id="ar0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="40" width="140" height="70" rx="8" class="box"/><text x="80" y="70" text-anchor="middle" class="b">GitHub repo</text><text x="80" y="90" text-anchor="middle" class="sm">s01 …/data/</text>
+  <path d="M150 75 H236" class="ln" marker-end="url(#ar0)"/><text x="193" y="68" text-anchor="middle" class="sm">urlretrieve</text>
+  <rect x="240" y="30" width="170" height="90" rx="8" class="soft"/><text x="254" y="54" class="b">data/</text>
+  <rect x="254" y="66" width="142" height="36" rx="6" class="good"/><text x="266" y="89">📄 courses.json</text>
+  <text x="10" y="140" class="sm">One small file. Standard library only, no pip install.</text>
+</svg>
+<div>
+<pre><code>DATA = Path('data'); DATA.mkdir(exist_ok=True)
+urllib.request.urlretrieve(BASE + 'courses.json',
+                           DATA / 'courses.json')</code></pre>
+<div class="out">✅ ready. Files: courses.json</div>
+<p>The <code>warnings</code> and <code>logging</code> lines hide library noise. Nothing else happens here.</p>
+</div></div>
+<div class="say">"This is the same catalogue file the CampusIQ project uses on your laptop. Colab just downloads a copy."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1 · The course catalogue</h2>
+<div class="cell">
+<span class="tag">Cell 1</span>
+<h3>The rules live in a data file</h3>
+<svg class="dg" viewBox="0 0 900 200" role="img" aria-label="One JSON object becomes a row in the catalogue table">
+  <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="20" width="320" height="150" rx="10" class="soft"/>
+  <text x="24" y="44" class="b">courses.json: a list of 3 objects</text>
+  <text x="24" y="74">{ <tspan class="at">"name"</tspan>: "Artificial Intelligence",</text>
+  <text x="38" y="98"><tspan class="at">"aliases"</tspan>: ["AI", "AI elective"],</text>
+  <text x="38" y="122"><tspan class="at">"minimum"</tspan>: 60 }</text>
+  <text x="24" y="156" class="sm">… and 2 more objects like this</text>
+  <path d="M330 95 H376" class="ln" marker-end="url(#ar1)"/><text x="353" y="86" text-anchor="middle" class="sm">loop</text>
+  <rect x="380" y="20" width="510" height="150" rx="10" class="box"/>
+  <text x="396" y="46" class="b at">name</text><text x="600" y="46" class="b at">aliases</text><text x="800" y="46" class="b at">minimum</text>
+  <path d="M392 56 H878" class="dash"/>
+  <text x="396" y="80">Artificial Intelligence</text><text x="600" y="80">AI, AI elective</text><text x="800" y="80">60</text>
+  <text x="396" y="110">Cloud Computing</text><text x="600" y="110">cloud</text><text x="800" y="110">55</text>
+  <text x="396" y="140">Data Analytics</text><text x="600" y="140">analytics</text><text x="800" y="140">50</text>
+  <text x="10" y="192" class="sm">aliases = other names students type for the same course. minimum = marks cut-off (not used today, the Session 3 agent checks it).</text>
+</svg>
+<pre><code>for c in json.loads((DATA / 'courses.json').read_text()):
+    print(f"{c['name']:24} aliases={c['aliases']!s:24} minimum={c['minimum']}")</code></pre>
+<div class="out">Artificial Intelligence  aliases=['AI', 'AI elective']    minimum=60
+Cloud Computing          aliases=['cloud']                minimum=55
+Data Analytics           aliases=['analytics']            minimum=50</div>
+<p><code>:24</code> pads each column to 24 characters so the output lines up.</p>
+<div class="say">"If the college adds a course, someone edits this file. No one touches the code. Keep that in mind: the fix we want should read from this file, not hard-code course names."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2 · A helper that already works</h2>
+<div class="cell">
+<span class="tag">Cell 2 · ✏️ editable</span>
+<h3><code>search_course</code>: name or alias, any case</h3>
+<svg class="dg" viewBox="0 0 900 240" role="img" aria-label="search_course normalises the query and checks each course's name and aliases">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="44" width="150" height="50" rx="8" class="warn"/><text x="85" y="74" text-anchor="middle">'ai elective'</text>
+  <path d="M160 69 H196" class="ln" marker-end="url(#ar2)"/>
+  <rect x="200" y="44" width="170" height="50" rx="8" class="box"/><text x="285" y="66" text-anchor="middle">strip() + casefold()</text><text x="285" y="84" text-anchor="middle" class="sm">spaces off, lower case</text>
+  <path d="M370 69 H406" class="ln" marker-end="url(#ar2)"/>
+  <rect x="410" y="14" width="300" height="130" rx="10" class="soft"/>
+  <text x="424" y="36" class="b">check each course in order</text>
+  <rect x="420" y="46" width="280" height="26" rx="6" class="good"/><text x="430" y="63" class="sm">artificial intelligence · ai · <tspan class="b gt">ai elective</tspan>  ✅</text>
+  <text x="430" y="94" class="sm">cloud computing · cloud</text>
+  <text x="430" y="118" class="sm">data analytics · analytics</text>
+  <text x="430" y="138" class="sm">(stops at the first match)</text>
+  <path d="M710 59 H746" class="ln" marker-end="url(#ar2)"/>
+  <rect x="750" y="34" width="140" height="56" rx="8" class="good"/><text x="820" y="58" text-anchor="middle" class="b gt">whole course</text><text x="820" y="76" text-anchor="middle" class="sm">dict returned</text>
+  <rect x="10" y="168" width="150" height="50" rx="8" class="warn"/><text x="85" y="198" text-anchor="middle">'Astrology'</text>
+  <path d="M160 193 H406" class="ln" marker-end="url(#ar2)"/><text x="283" y="186" text-anchor="middle" class="sm">same steps, no list contains it</text>
+  <rect x="410" y="168" width="300" height="50" rx="8" class="bad"/><text x="560" y="198" text-anchor="middle" class="bt">{'error': 'Course not found'}</text>
+</svg>
+<pre><code>def search_course(name: str) -&gt; dict:
+    for course in json.loads((DATA / 'courses.json').read_text()):
+        if name.strip().casefold() in [x.casefold() for x in [course['name'], *course['aliases']]]:
+            return course
+    return {'error': 'Course not found'}</code></pre>
+<div class="two">
+<div>
+<p><code>*course['aliases']</code> unpacks the alias list, so the name and all its aliases sit in one list. Note: it <b>returns</b> an error dict, it does not raise.</p>
+</div>
+<div>
+<div class="out">'AI'             → Artificial Intelligence
+'ai elective'    → Artificial Intelligence
+'cloud'          → Cloud Computing
+'Astrology'      → <span class="no">❌ Course not found</span></div>
+<p>Exact match only. <code>'Artificial Intel'</code> or <code>'AI elctive'</code> (typo) will not be found.</p>
+</div></div>
+<div class="say">"This function is already correct and already tested. Remember it. The best fix in section 8 doesn't write new lookup code: it calls this one."</div>
+<div class="note"><b>Try these and predict first:</b> <code>'  CLOUD  '</code> (found: spaces stripped, case ignored) · <code>'Cloud Computing'</code> (found by full name) · <code>'machine learning'</code> (not in the catalogue) · <code>'ai '</code> (found)</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3 · The starter code (has bugs)</h2>
+<div class="cell">
+<span class="tag">Cell 3</span>
+<h3>Everything gets "registered"</h3>
+<svg class="dg" viewBox="0 0 900 200" role="img" aria-label="Three bad inputs pass straight through register into registered outputs">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="14" width="220" height="48" rx="8" class="warn"/><text x="120" y="35" text-anchor="middle">('', 'AI')</text><text x="120" y="52" text-anchor="middle" class="sm">blank student ID</text>
+  <rect x="10" y="76" width="220" height="48" rx="8" class="warn"/><text x="120" y="97" text-anchor="middle">('ST001', 'Astrology')</text><text x="120" y="114" text-anchor="middle" class="sm">course that doesn't exist</text>
+  <rect x="10" y="138" width="220" height="48" rx="8" class="warn"/><text x="120" y="159" text-anchor="middle">('ST001', 'ai')</text><text x="120" y="176" text-anchor="middle" class="sm">alias, not the real name</text>
+  <path d="M230 38 Q260 38 286 84" class="ln" marker-end="url(#ar3)"/><path d="M230 100 H286" class="ln" marker-end="url(#ar3)"/><path d="M230 162 Q260 162 286 116" class="ln" marker-end="url(#ar3)"/>
+  <rect x="290" y="60" width="200" height="80" rx="10" class="box"/><text x="390" y="92" text-anchor="middle" class="b">register()</text><text x="390" y="112" text-anchor="middle" class="sm">no checks at all,</text><text x="390" y="126" text-anchor="middle" class="sm">copies input to output</text>
+  <path d="M490 84 Q520 38 546 38" class="ln" marker-end="url(#ar3)"/><path d="M490 100 H546" class="ln" marker-end="url(#ar3)"/><path d="M490 116 Q520 162 546 162" class="ln" marker-end="url(#ar3)"/>
+  <rect x="550" y="14" width="340" height="48" rx="8" class="bad"/><text x="564" y="35">student_id: <tspan class="b bt">''</tspan>  → demo_registered</text><text x="564" y="52" class="sm">a registration with no student</text>
+  <rect x="550" y="76" width="340" height="48" rx="8" class="bad"/><text x="564" y="97">course: <tspan class="b bt">'Astrology'</tspan>  → demo_registered</text><text x="564" y="114" class="sm">a course the college doesn't run</text>
+  <rect x="550" y="138" width="340" height="48" rx="8" class="bad"/><text x="564" y="159">course: <tspan class="b bt">'ai'</tspan>  → demo_registered</text><text x="564" y="176" class="sm">should be 'Artificial Intelligence'</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>def register(student_id, course):
+    return {'student_id': student_id,
+            'course': course,
+            'status': 'demo_registered'}</code></pre>
+<p>This is what we hand to the coding agent. It has no tests either, so nobody would notice the bugs until a real student hit them.</p>
+</div>
+<div>
+<div class="out">{'student_id': '', 'course': 'AI', 'status': 'demo_registered'}
+{'student_id': 'ST001', 'course': 'Astrology', 'status': 'demo_registered'}
+{'student_id': 'ST001', 'course': 'ai', 'status': 'demo_registered'}</div>
+</div></div>
+<div class="say">"Before you run it, ask the room: give me an input that should break this. Collect three or four answers. Then run it and show that nothing breaks. That's the problem: it should."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4 · Write the tests first</h2>
+<div class="cell">
+<span class="tag">Cell 4</span>
+<h3>Four checks that define "correct"</h3>
+<svg class="dg" viewBox="0 0 900 220" role="img" aria-label="run_tests takes any register function and scores it out of 4">
+  <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="18" class="sm">any version of register()</text>
+  <rect x="10" y="30" width="190" height="40" rx="6" class="bad"/><text x="105" y="55" text-anchor="middle">starter (§3)</text>
+  <rect x="10" y="88" width="190" height="40" rx="6" class="soft"/><text x="105" y="113" text-anchor="middle">AI's code (§7)</text>
+  <rect x="10" y="146" width="190" height="40" rx="6" class="good"/><text x="105" y="171" text-anchor="middle">reference (§8)</text>
+  <path d="M200 50 Q225 50 236 100" class="dash"/><path d="M200 108 H246" class="ln" marker-end="url(#ar4)"/><path d="M200 166 Q225 166 236 116" class="dash"/>
+  <rect x="250" y="10" width="450" height="200" rx="10" class="box"/>
+  <text x="264" y="32" class="b">run_tests(register)</text>
+  <rect x="262" y="44" width="426" height="34" rx="6" class="bad"/><text x="274" y="66">❌ valid ('ST001', 'AI') → 'Artificial Intelligence'</text>
+  <rect x="262" y="84" width="426" height="34" rx="6" class="bad"/><text x="274" y="106">❌ blank ID ('', 'AI') → ValueError</text>
+  <rect x="262" y="124" width="426" height="34" rx="6" class="bad"/><text x="274" y="146">❌ unknown course ('ST001', 'Astrology') → ValueError</text>
+  <rect x="262" y="164" width="426" height="34" rx="6" class="bad"/><text x="274" y="186">❌ spaces stripped ('  ST001 ', 'cloud') → 'ST001'</text>
+  <path d="M700 108 H736" class="ln" marker-end="url(#ar4)"/>
+  <rect x="740" y="60" width="150" height="96" rx="10" class="soft"/>
+  <text x="815" y="86" text-anchor="middle" class="sm">starter score</text>
+  <text x="815" y="118" text-anchor="middle" class="b bt" style="font-size:26px">0/4</text>
+  <rect x="756" y="132" width="118" height="10" rx="4" class="barbg"/>
+</svg>
+<div class="two">
+<div>
+<pre><code>def run_tests(register):
+    def expect(label, fn):
+        try: ok = fn()
+        except Exception as e: ok = False
+        print('✅' if ok else '❌', label)
+    def raises(*args):
+        try: register(*args); return False
+        except ValueError: return True
+    expect("blank ID ('', 'AI') → ValueError",
+           lambda: raises('', 'AI'))
+    ...</code></pre>
+</div>
+<div>
+<div class="out"><span class="no">❌</span> valid: ('ST001', 'AI') → course name 'Artificial Intelligence'
+<span class="no">❌</span> blank ID ('', 'AI') → ValueError
+<span class="no">❌</span> unknown course ('ST001', 'Astrology') → ValueError
+<span class="no">❌</span> spaces stripped ('  ST001 ', 'cloud') → 'ST001'
+0/4 passed</div>
+<p>Two ideas to point at:</p>
+<ul>
+<li><code>run_tests</code> takes the <b>function</b> as an argument. The same four checks will grade the starter, the AI's code and the reference.</li>
+<li><code>raises</code> passes only if a <code>ValueError</code> comes out. "No crash" counts as a fail here.</li>
+</ul>
+</div></div>
+<div class="say">"0 out of 4, and that's good news. A test that fails on broken code is doing its job. We wrote the definition of 'correct' before anyone, human or AI, wrote the fix. Now we can't be fooled by code that just looks right."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5 · The prompt for the coding agent</h2>
+<div class="cell">
+<span class="tag">Cell 5 · ✏️ editable</span>
+<h3>Goal, rules, limits</h3>
+<svg class="dg" viewBox="0 0 900 290" role="img" aria-label="Prompt broken into context, goal, rules and limits, with rules mapped to tests">
+  <rect x="10" y="10" width="640" height="270" rx="10" class="box"/>
+  <text x="24" y="32" class="b">PROMPT</text>
+  <rect x="20" y="42" width="620" height="28" rx="6" class="soft"/><text x="30" y="61" class="sm">Inspect the starter function and the catalogue helper.</text>
+  <rect x="20" y="76" width="620" height="28" rx="6" class="soft"/><text x="30" y="95" class="sm">Rewrite register(student_id, course) so that it:</text>
+  <rect x="20" y="110" width="620" height="104" rx="6" class="good"/>
+  <text x="30" y="130" class="sm">- raises ValueError('Student ID required') for a blank student ID,</text><text x="630" y="130" class="b at" text-anchor="end">test 2</text>
+  <text x="30" y="154" class="sm">- uses search_course() to resolve aliases and raises ValueError for unknown courses,</text><text x="630" y="154" class="b at" text-anchor="end">tests 1, 3</text>
+  <text x="30" y="178" class="sm">- returns {'student_id': &lt;stripped id&gt;, 'course': &lt;official course name&gt;,</text>
+  <text x="42" y="198" class="sm">'status': 'demo_registered'}.</text><text x="630" y="178" class="b at" text-anchor="end">tests 1, 4</text>
+  <rect x="20" y="220" width="620" height="50" rx="6" class="warn"/>
+  <text x="30" y="240" class="sm">Return only Python code for register().</text>
+  <text x="30" y="260" class="sm">Do not change search_course.</text>
+  <text x="670" y="52" class="b at">CONTEXT</text><text x="670" y="68" class="sm">what to read first</text>
+  <text x="670" y="98" class="b at">GOAL</text><text x="670" y="114" class="sm">which function to change</text>
+  <text x="670" y="150" class="b gt">RULES</text><text x="670" y="166" class="sm">exact behaviour, written</text><text x="670" y="180" class="sm">so each line matches a test</text>
+  <text x="670" y="236" class="b wt">LIMITS</text><text x="670" y="252" class="sm">output format, and what</text><text x="670" y="266" class="sm">it must not touch</text>
+</svg>
+<div class="two">
+<div>
+<p>Each part has a job:</p>
+<ul>
+<li><b>Context</b>: points the model at the code it must read.</li>
+<li><b>Rules</b>: the same three behaviours the tests check. The model knows the target exactly.</li>
+<li><b>"Use search_course()"</b>: tells it to reuse working code, not invent a new lookup.</li>
+<li><b>Limits</b>: "only code" makes the reply easy to extract. "Do not change search_course" keeps it out of code that already works.</li>
+</ul>
+</div>
+<div>
+<div class="out">Inspect the starter function and the catalogue helper.
+Rewrite register(student_id, course) so that it:
+- raises ValueError('Student ID required') for a blank student ID,
+- uses search_course() to resolve aliases and raises ValueError for unknown courses,
+- returns {'student_id': &lt;stripped id&gt;, 'course': &lt;official course name&gt;, 'status': 'demo_registered'}.
+Return only Python code for register(). Do not change search_course.</div>
+</div></div>
+<div class="say">"Constraints are how you set permissions in words. 'Do not change search_course' is the same idea as 'don't touch other files' when the agent works on your real project."</div>
+<div class="note"><b>Try it (needs a key):</b> replace the whole prompt with <code>"fix register"</code>, re-run §6 and §7, and compare the score. A vague prompt usually still adds some checks, but the error messages and the returned course name drift away from what the tests expect.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="key">🔑 Groq key (free, optional)</h2>
+<div class="cell">
+<span class="tag">Key cell</span>
+<h3>Find a Groq key and pick a model</h3>
+<svg class="dg" viewBox="0 0 900 140" role="img" aria-label="Key lookup order and model choice">
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="20" width="150" height="50" rx="8" class="box"/><text x="85" y="42" text-anchor="middle">1. env variable</text><text x="85" y="60" text-anchor="middle" class="sm">GROQ_API_KEY</text>
+  <rect x="190" y="20" width="150" height="50" rx="8" class="box"/><text x="265" y="42" text-anchor="middle">2. Colab 🔑 Secrets</text><text x="265" y="60" text-anchor="middle" class="sm">userdata.get</text>
+  <rect x="370" y="20" width="150" height="50" rx="8" class="box"/><text x="445" y="42" text-anchor="middle">3. paste it</text><text x="445" y="60" text-anchor="middle" class="sm">getpass (hidden)</text>
+  <path d="M160 45 H186" class="ln" marker-end="url(#ar5)"/><path d="M340 45 H366" class="ln" marker-end="url(#ar5)"/><path d="M520 45 H566" class="ln" marker-end="url(#ar5)"/>
+  <rect x="570" y="10" width="320" height="70" rx="8" class="good"/><text x="584" y="34" class="b gt">key found</text><text x="584" y="54" class="sm">ask Groq which models exist → pick a Llama model</text><text x="584" y="70" class="sm">✅ key works. Using model: …</text>
+  <rect x="570" y="90" width="320" height="40" rx="8" class="warn"/><text x="584" y="115" class="sm">no key → ⏭️ §6 and §7 skip, everything else works</text>
+  <text x="10" y="112" class="sm">Stops at the first place a key is found. Keys start with gsk_ · get one free at console.groq.com/keys</text>
+</svg>
+<div class="two">
+<div>
+<p>Same cell as the Session 2 notebook. The model is picked from Groq's live list, so the notebook keeps working when Groq retires a model name. <code>llm()</code> builds the client with <code>temperature=0</code> for steady, repeatable code.</p>
+</div>
+<div>
+<p>Output without a key (what we ran):</p>
+<div class="out">⏭️ no key: LLM cells will skip. Everything else works.</div>
+<p>With a key, students see <code>✅ key works. Using model:</code> followed by the chosen model name.</p>
+</div></div>
+<div class="note"><b>Colab Secrets:</b> left sidebar 🔑 → Add new secret → name <code>GROQ_API_KEY</code>, value your key → switch on "Notebook access". The key stays in your Google account and is never saved in the notebook.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6 · Let an AI write the fix</h2>
+<div class="cell">
+<span class="tag">Cell 6 · needs key</span>
+<h3>The model writes code. It does not run it.</h3>
+<svg class="dg" viewBox="0 0 900 230" role="img" aria-label="Prompt and source code go to the LLM, reply text is cut down to a code string">
+  <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="14" width="200" height="40" rx="6" class="box"/><text x="110" y="39" text-anchor="middle">PROMPT (§5)</text>
+  <rect x="10" y="64" width="200" height="40" rx="6" class="bad"/><text x="110" y="82" text-anchor="middle">Starter: register</text><text x="110" y="97" text-anchor="middle" class="sm">source text from §3</text>
+  <rect x="10" y="114" width="200" height="40" rx="6" class="good"/><text x="110" y="132" text-anchor="middle">Helper: search_course</text><text x="110" y="147" text-anchor="middle" class="sm">source text from §2</text>
+  <path d="M210 34 Q235 34 246 74" class="ln"/><path d="M210 84 H250" class="ln" marker-end="url(#ar6)"/><path d="M210 134 Q235 134 246 94" class="ln"/>
+  <rect x="254" y="54" width="140" height="60" rx="10" class="soft"/><text x="324" y="80" text-anchor="middle" class="b">Groq LLM</text><text x="324" y="98" text-anchor="middle" class="sm">temperature 0</text>
+  <path d="M394 84 H426" class="ln" marker-end="url(#ar6)"/>
+  <rect x="430" y="14" width="230" height="140" rx="8" class="box"/>
+  <text x="444" y="36" class="b">reply (plain text)</text>
+  <text x="444" y="60" class="sm">maybe a sentence first…</text>
+  <text x="444" y="80" class="sm at">```python</text>
+  <rect x="440" y="86" width="210" height="38" rx="4" class="good" opacity=".7"/>
+  <text x="450" y="102" class="sm">def register(student_id, course):</text>
+  <text x="450" y="118" class="sm">    ...</text>
+  <text x="444" y="142" class="sm at">```</text>
+  <path d="M660 104 H696" class="ln" marker-end="url(#ar6)"/><text x="678" y="96" text-anchor="middle" class="sm">regex</text>
+  <rect x="700" y="64" width="190" height="80" rx="8" class="good"/><text x="714" y="88" class="b gt">agent_code</text><text x="714" y="108" class="sm">just a string of text</text><text x="714" y="126" class="sm">printed for you to read</text>
+  <rect x="10" y="176" width="880" height="44" rx="8" class="warn"/><text x="24" y="196">No key: <tspan class="b">agent_code = ''</tspan> and the cell prints a skip message.</text><text x="24" y="212" class="sm">Nothing is executed in this cell, with or without a key.</text>
+</svg>
+<pre><code>reply = llm().invoke(PROMPT + '\n\nStarter:\n' + inspect.getsource(register)
+                     + '\nHelper:\n' + inspect.getsource(search_course)).content
+m = re.search(r'```(?:python)?\n(.*?)```', reply, re.S)
+agent_code = (m.group(1) if m else reply).strip()
+print(agent_code)</code></pre>
+<div class="two">
+<div>
+<p><code>inspect.getsource</code> reads a function's own code as text, so the model sees exactly what we see. The regex keeps only what is inside the <code>```python</code> fence.</p>
+</div>
+<div>
+<p>Output without a key (what we ran):</p>
+<div class="out">⏭️ no key: skip to section 8 (reference solution).</div>
+<p>With a key, students see a new <code>register()</code> function printed here. Every student's version can look a little different. Check whether it calls <code>search_course</code>, raises <code>ValueError</code> and uses <code>.strip()</code>, as the prompt asked.</p>
+</div></div>
+<div class="say">"The model only wrote text. It didn't run anything, it didn't open any file. The thing that turns that text into running code is the next cell, and that cell has a lock on it: you."</div>
+<div class="note"><b>Order matters:</b> run §6 before §8. Section 8 redefines <code>register</code>, so if a student re-runs §6 after §8, <code>getsource(register)</code> sends the already-fixed version as the "starter".</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7 · Human review gate</h2>
+<div class="cell">
+<span class="tag">Cell 7 · ✏️ editable</span>
+<h3>Read it, then flip <code>APPROVED</code></h3>
+<svg class="dg" viewBox="0 0 900 260" role="img" aria-label="Review gate decision flow">
+  <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="100" width="130" height="50" rx="8" class="soft"/><text x="75" y="122" text-anchor="middle">agent_code</text><text x="75" y="140" text-anchor="middle" class="sm">from §6</text>
+  <path d="M140 125 H176" class="ln" marker-end="url(#ar7)"/>
+  <polygon points="240,85 300,125 240,165 180,125" class="soft"/><text x="240" y="129" text-anchor="middle">any code?</text>
+  <path d="M240 165 V202 H316" class="ln" marker-end="url(#ar7)"/><text x="248" y="190" class="sm">no</text>
+  <rect x="320" y="180" width="300" height="48" rx="8" class="warn"/><text x="334" y="202">No agent code to review.</text><text x="334" y="219" class="sm">what you saw without a key</text>
+  <path d="M300 125 H376" class="ln" marker-end="url(#ar7)"/><text x="310" y="118" class="sm">yes</text>
+  <polygon points="440,85 500,125 440,165 380,125" class="warn"/><text x="440" y="129" text-anchor="middle" class="b">APPROVED?</text>
+  <path d="M440 85 V40 H516" class="ln" marker-end="url(#ar7)"/><text x="450" y="62" class="sm">False</text>
+  <rect x="520" y="14" width="370" height="50" rx="8" class="bad"/><text x="534" y="36" class="b bt">🔒 Not approved yet.</text><text x="534" y="54" class="sm">Read the code, then set APPROVED = True.</text>
+  <path d="M500 125 H536" class="ln" marker-end="url(#ar7)"/><text x="506" y="118" class="sm">True</text>
+  <rect x="540" y="100" width="160" height="50" rx="8" class="box"/><text x="620" y="122" text-anchor="middle">exec(agent_code)</text><text x="620" y="140" text-anchor="middle" class="sm">now it runs</text>
+  <path d="M700 125 H726" class="ln" marker-end="url(#ar7)"/>
+  <rect x="730" y="100" width="160" height="50" rx="8" class="good"/><text x="810" y="122" text-anchor="middle" class="b gt">run_tests(…)</text><text x="810" y="140" text-anchor="middle" class="sm">same 4 checks as §4</text>
+  <text x="10" y="252" class="sm">APPROVED starts as False, so even with a key the first run always stops at the lock.</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>APPROVED = False   # ✏️ set to True after reading
+
+if agent_code and APPROVED:
+    space = {'search_course': search_course}
+    exec(agent_code, space)
+    run_tests(space['register'])</code></pre>
+<p><code>exec</code> runs a string as Python. <code>space</code> is a fresh dictionary, so the AI's <code>register</code> lands there and doesn't replace ours. It gets only <code>search_course</code> to call.</p>
+</div>
+<div>
+<p>Output without a key (what we ran):</p>
+<div class="out">No agent code to review.</div>
+<p>With a key, the first run prints <code>🔒 Not approved yet. Read the code, then set APPROVED = True.</code> After the flip, students see the four ✅/❌ lines and a score out of 4 for the AI's code.</p>
+</div></div>
+<div class="say">"This one line, APPROVED = False, is the most important line in the notebook. Real coding agents have the same switch: they ask 'can I run this command?' and you say yes or no. Never say yes to code you haven't read."</div>
+<div class="note"><b>What to look for while reading:</b> does it call <code>search_course</code> or invent its own course list? Does it define its own <code>search_course</code> (that would quietly replace the real one inside <code>space</code>)? Any <code>import os</code>, file or network calls? <code>space</code> limits names, it is <b>not</b> a safety cage: the code can still import anything. Reading is the safety.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8 · The reference solution</h2>
+<div class="cell">
+<span class="tag">Cell 8</span>
+<h3>Three checks, all four tests pass</h3>
+<svg class="dg" viewBox="0 0 900 260" role="img" aria-label="Reference register flow and score change from 0 to 4">
+  <defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="100" width="140" height="50" rx="8" class="warn"/><text x="80" y="122" text-anchor="middle">student_id,</text><text x="80" y="140" text-anchor="middle">course</text>
+  <path d="M150 125 H166" class="ln" marker-end="url(#ar8)"/>
+  <polygon points="230,85 290,125 230,165 170,125" class="soft"/><text x="230" y="122" text-anchor="middle" class="sm">ID blank or</text><text x="230" y="136" text-anchor="middle" class="sm">not a string?</text>
+  <path d="M230 85 V58" class="ln" marker-end="url(#ar8)"/><text x="238" y="76" class="sm">yes</text>
+  <rect x="140" y="10" width="260" height="46" rx="8" class="bad"/><text x="152" y="30" class="bt">ValueError('Student ID required')</text><text x="152" y="47" class="sm at">→ test 2</text>
+  <path d="M290 125 H316" class="ln" marker-end="url(#ar8)"/><text x="294" y="118" class="sm">no</text>
+  <rect x="320" y="100" width="160" height="50" rx="8" class="box"/><text x="400" y="122" text-anchor="middle">search_course(course)</text><text x="400" y="140" text-anchor="middle" class="sm">reuses §2</text>
+  <path d="M480 125 H496" class="ln" marker-end="url(#ar8)"/>
+  <polygon points="560,85 620,125 560,165 500,125" class="soft"/><text x="560" y="122" text-anchor="middle" class="sm">'error' in</text><text x="560" y="136" text-anchor="middle" class="sm">result?</text>
+  <path d="M560 85 V58" class="ln" marker-end="url(#ar8)"/><text x="568" y="76" class="sm">yes</text>
+  <rect x="440" y="10" width="260" height="46" rx="8" class="bad"/><text x="452" y="30" class="bt">ValueError('Course not found')</text><text x="452" y="47" class="sm at">→ test 3</text>
+  <path d="M620 125 H656" class="ln" marker-end="url(#ar8)"/><text x="626" y="118" class="sm">no</text>
+  <rect x="660" y="92" width="230" height="66" rx="8" class="good"/><text x="672" y="114" class="b gt">return</text><text x="672" y="132" class="sm">id.strip() + result['name']</text><text x="672" y="149" class="sm at">→ tests 1, 4</text>
+  <text x="10" y="200" class="sm">starter</text><rect x="90" y="188" width="320" height="16" rx="4" class="barbg"/><text x="420" y="201" class="b bt">0/4</text>
+  <text x="10" y="232" class="sm">reference</text><rect x="90" y="220" width="320" height="16" rx="4" class="barbg"/><rect x="90" y="220" width="320" height="16" rx="4" class="barfg"/><text x="420" y="233" class="b gt">4/4</text>
+  <text x="480" y="216" class="sm">'ai' becomes 'Artificial Intelligence' for free,</text><text x="480" y="232" class="sm">because search_course already knew the aliases.</text>
+</svg>
+<pre><code>def register(student_id: str, course: str) -&gt; dict:
+    if not isinstance(student_id, str) or not student_id.strip():
+        raise ValueError('Student ID required')
+    result = search_course(course)
+    if 'error' in result: raise ValueError(result['error'])
+    return {'student_id': student_id.strip(), 'course': result['name'], 'status': 'demo_registered'}</code></pre>
+<div class="two">
+<div>
+<p>Same code as <code>campusiq/registration.py</code> in the repo. Note how <code>search_course</code> returns an error dict and <code>register</code> turns it into a raised <code>ValueError</code>.</p>
+</div>
+<div>
+<div class="out"><span class="ok">✅</span> valid: ('ST001', 'AI') → course name 'Artificial Intelligence'
+<span class="ok">✅</span> blank ID ('', 'AI') → ValueError
+<span class="ok">✅</span> unknown course ('ST001', 'Astrology') → ValueError
+<span class="ok">✅</span> spaces stripped ('  ST001 ', 'cloud') → 'ST001'
+4/4 passed</div>
+<p>Compare with the AI's version: did it reuse <code>search_course</code>, or write new lookup code? Both can pass, but only one keeps working when the catalogue file changes.</p>
+</div></div>
+<div class="say">"Six lines. The agent's job was to type these. Our job was everything around them: the tests that said what correct means, the prompt, and the decision to run it. If the AI's version also scored 4/4 but looks different, that's fine. There's more than one correct answer. The tests are the judge."</div>
+<div class="note"><b>Tests only prove what they check.</b> None of the four tests tries a spaces-only ID like <code>'   '</code>, or <code>None</code>. The reference handles both; an AI version might not and still score 4/4. Ask the room to write a fifth test.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9 · What did the agent decide, and what needed you?</h2>
+<div class="cell">
+<span class="tag">Discussion</span>
+<h3>The agent typed. You decided.</h3>
+<svg class="dg" viewBox="0 0 900 220" role="img" aria-label="Two columns: what the agent did and what you did">
+  <rect x="10" y="10" width="420" height="200" rx="10" class="soft"/>
+  <text x="24" y="36" class="b at">The agent did</text>
+  <rect x="24" y="50" width="392" height="34" rx="6" class="box"/><text x="36" y="72">⌨️ Typed the code (§6)</text>
+  <rect x="24" y="92" width="392" height="34" rx="6" class="box"/><text x="36" y="114">📋 Followed the prompt</text>
+  <text x="24" y="190" class="sm">2 things, both fast and both cheap</text>
+  <rect x="470" y="10" width="420" height="200" rx="10" class="good"/>
+  <text x="484" y="36" class="b gt">You did</text>
+  <rect x="484" y="50" width="392" height="34" rx="6" class="box"/><text x="496" y="72">🧪 Wrote the tests that define "correct" (§4)</text>
+  <rect x="484" y="92" width="392" height="34" rx="6" class="box"/><text x="496" y="114">✍️ Wrote the prompt: goal, limits, checks (§5)</text>
+  <rect x="484" y="134" width="392" height="34" rx="6" class="box"/><text x="496" y="156">👀 Read the code before running it (§7)</text>
+  <rect x="484" y="176" width="392" height="26" rx="6" class="box"/><text x="496" y="194">✅ Ran the tests and decided to accept it</text>
+</svg>
+<div class="say">"Agents replace typing, not thinking. Look at the right column: every item needs you to understand code. That's why learning to code still matters, maybe more than before."</div>
+<p>Exit check (pick 2 students): <i>Why did we write tests before asking the AI?</i> · <i>What does <code>APPROVED = False</code> protect you from?</i> · <i>The AI's code scored 4/4. Is it correct?</i> (Only for what the tests check.)</p>
+</div>
+
+<h2>Quick answers for the room</h2>
+<details><summary>Did the AI run the code or the tests?</summary><p>No. It only returned text (§6). Python's <code>exec</code> ran it in §7, and only after you set <code>APPROVED = True</code>. The model asks, your program does.</p></details>
+<details><summary>Why write tests before the fix?</summary><p>So "correct" is decided by you, not by whoever writes the code. If you write tests after seeing the AI's code, you tend to test what it does, not what it should do.</p></details>
+<details><summary>My AI's code is different from my neighbour's. Which is right?</summary><p>Both, if both pass the tests and both reuse <code>search_course</code>. Different models (or the same model on a different day) can phrase the same fix differently.</p></details>
+<details><summary>The AI's code scored 4/4. Is it safe to ship?</summary><p>Not yet. Tests only prove what they check. Read it for things the tests don't cover: spaces-only IDs, <code>None</code>, unexpected imports, a hard-coded course list.</p></details>
+<details><summary>Is <code>space = {...}</code> a sandbox?</summary><p>No. It only controls which names the code sees. The code can still <code>import os</code> and delete files. The real protection is a human reading it first.</p></details>
+<details><summary>What does this cost?</summary><p>₹0. The notebook runs on Colab's free CPU machine and Groq's free tier. Without a key, every cell except §6 and §7 still works.</p></details>
+<p class="muted">Session 1 technical notes: <a href="../s01_beyond_ai_coding/technical.html">technical.html</a> · Next notebook walkthrough: <a href="rag_notebook_guide.html">Session 2 RAG</a></p>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

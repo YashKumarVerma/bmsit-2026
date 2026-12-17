@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Challenge Notebook Walkthrough</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  main { max-width: 960px; }
+  .cell { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 18px 20px; margin: 22px 0; }
+  .cell > h3 { margin: 0 0 4px; }
+  .cell .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  svg.dg { width: 100%; height: auto; display: block; margin: 8px 0; }
+  .dg text { fill: var(--ink); font: 13px system-ui, sans-serif; }
+  .dg .sm { font-size: 11px; fill: var(--muted); }
+  .dg .b { font-weight: 700; }
+  .dg .box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+  .dg .soft { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg .good { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.5; }
+  .dg .bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; }
+  .dg .warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+  .dg .gt { fill: var(--good); } .dg .bt { fill: var(--bad); } .dg .wt { fill: var(--warn); } .dg .at { fill: var(--accent); }
+  .dg .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .dg .lna { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .dg .dash { stroke: var(--muted); stroke-dasharray: 4 4; fill: none; }
+  .dg .barbg { fill: var(--code-bg); }
+  .dg .barfg { fill: var(--accent); }
+  .out { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; margin: 8px 0; }
+  .out .ok { color: var(--good); } .out .no { color: var(--bad); }
+  .mini { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .mini a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); background: var(--surface); }
+  .mini a:hover { border-color: var(--accent); }
+  .btn { display: inline-block; background: var(--accent); color: var(--bg); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  h2 { scroll-margin-top: 52px; }
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / <a href="../s06_mini_challenge/technical.html">Session 06</a> / Notebook walkthrough</nav>
+<div class="kicker">Session 06 · Student notebook explained</div>
+<h1>Mini challenge, cell by cell</h1>
+<p class="lede">What every cell in <code>campusiq_s6_challenge_colab.ipynb</code> does, drawn as a picture, with the output students will see and what to say while it runs.</p>
+<p><a class="btn" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s6_challenge_colab.ipynb">▶ Open the notebook in Colab</a></p>
+
+<nav class="mini">
+  <a href="#big">Big picture</a><a href="#s0">0 Setup</a><a href="#s1">1 Pick</a><a href="#sa">A Scholarship</a><a href="#sb">B Exam FAQ</a><a href="#sc">C Recommender</a><a href="#sd">D Triage</a><a href="#sf">Your feature</a><a href="#sr">Rubric</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="big">The big picture</h2>
+<p>Every team builds one small feature, and every feature has the same shape. The rule sits in a data file. A function checks the input, looks the rule up, and returns a dict that says where the answer came from. Then the team tests the edges and demos it.</p>
+
+<svg class="dg" viewBox="0 0 900 250" role="img" aria-label="Challenge pipeline: pick, data, function, test, demo">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="5" y="20" width="155" height="170" rx="8" class="warn"/>
+  <text x="82" y="44" text-anchor="middle" class="b">1 · Pick one</text>
+  <rect x="17" y="58" width="131" height="26" rx="5" class="box"/><text x="27" y="76" class="sm">A scholarship</text>
+  <rect x="17" y="90" width="131" height="26" rx="5" class="box"/><text x="27" y="108" class="sm">B exam FAQ</text>
+  <rect x="17" y="122" width="131" height="26" rx="5" class="box"/><text x="27" y="140" class="sm">C recommender</text>
+  <rect x="17" y="154" width="131" height="26" rx="5" class="box"/><text x="27" y="172" class="sm">D triage</text>
+
+  <rect x="190" y="20" width="155" height="170" rx="8" class="box"/>
+  <text x="267" y="44" text-anchor="middle" class="b">2 · Rule in data</text>
+  <text x="267" y="76" text-anchor="middle" class="sm">policy.pdf p.1</text>
+  <text x="267" y="96" text-anchor="middle" class="sm">exam_faq.txt</text>
+  <text x="267" y="116" text-anchor="middle" class="sm">courses.json</text>
+  <text x="267" y="136" text-anchor="middle" class="sm">TECH word set</text>
+  <text x="267" y="172" text-anchor="middle" class="sm">not inside a prompt</text>
+
+  <rect x="375" y="20" width="155" height="170" rx="8" class="soft"/>
+  <text x="452" y="44" text-anchor="middle" class="b">3 · Function</text>
+  <rect x="387" y="58" width="131" height="32" rx="5" class="box"/><text x="452" y="79" text-anchor="middle" class="sm">validate input</text>
+  <rect x="387" y="102" width="131" height="32" rx="5" class="box"/><text x="452" y="123" text-anchor="middle" class="sm">look up rule in data</text>
+  <rect x="387" y="146" width="131" height="32" rx="5" class="good"/><text x="452" y="167" text-anchor="middle" class="sm">return dict + source</text>
+  <path d="M452 90 V100" class="ln" marker-end="url(#ar)"/><path d="M452 134 V144" class="ln" marker-end="url(#ar)"/>
+
+  <rect x="560" y="20" width="155" height="170" rx="8" class="box"/>
+  <text x="637" y="44" text-anchor="middle" class="b">4 · Test the edges</text>
+  <text x="575" y="76" class="sm">✅ happy path</text>
+  <text x="575" y="100" class="sm">✅ at the boundary</text>
+  <text x="575" y="124" class="sm">✅ just below it</text>
+  <text x="575" y="148" class="sm">✅ bad input → error</text>
+  <text x="575" y="172" class="sm">one check() line each</text>
+
+  <rect x="745" y="20" width="150" height="170" rx="8" class="good"/>
+  <text x="820" y="44" text-anchor="middle" class="b">5 · Demo + rubric</text>
+  <text x="820" y="76" text-anchor="middle" class="sm">what, flow, live,</text>
+  <text x="820" y="96" text-anchor="middle" class="sm">tests, limitation</text>
+  <text x="820" y="136" text-anchor="middle" class="sm">score / 100</text>
+  <text x="820" y="156" text-anchor="middle" class="sm">30 · 25 · 25 · 20</text>
+
+  <path d="M160 105 H186" class="ln" marker-end="url(#ar)"/><path d="M345 105 H371" class="ln" marker-end="url(#ar)"/><path d="M530 105 H556" class="ln" marker-end="url(#ar)"/><path d="M715 105 H741" class="ln" marker-end="url(#ar)"/>
+  <text x="5" y="222" class="sm">Section A is the finished reference. B, C and D are starters that already pass their own tests. "Your feature" is the empty template.</text>
+  <text x="5" y="240" class="sm">Everything runs offline: no API key, no LLM. A dead key can't sink a team.</text>
+</svg>
+<div class="say">"You've seen every building block today. Now your team adds one feature. We don't judge how fancy it is. We judge three things: does it work, does it say where its answer came from, and what does it do when I type 120?"</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0 · Setup</h2>
+
+<div class="cell">
+<span class="tag">Cell 0.1 · install + download</span>
+<h3>One library and three data files</h3>
+<div class="two">
+<svg class="dg" viewBox="0 0 420 200" role="img" aria-label="Install pypdf and download three data files">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="10" width="400" height="34" rx="6" class="soft"/><text x="22" y="32">pip install <tspan class="b">pypdf</tspan> <tspan class="sm">(only if missing, to read the PDF)</tspan></text>
+  <rect x="10" y="74" width="130" height="80" rx="8" class="box"/><text x="75" y="106" text-anchor="middle" class="b">GitHub repo</text><text x="75" y="126" text-anchor="middle" class="sm">s06 …/data/</text>
+  <path d="M140 114 H230" class="ln" marker-end="url(#ar2)"/><text x="185" y="106" text-anchor="middle" class="sm">urlretrieve</text>
+  <rect x="240" y="62" width="170" height="32" rx="6" class="good"/><text x="252" y="83">📗 courses.json</text>
+  <rect x="240" y="100" width="170" height="32" rx="6" class="soft"/><text x="252" y="121">📄 faq.txt</text>
+  <rect x="240" y="138" width="170" height="32" rx="6" class="warn"/><text x="252" y="159">📕 policy.pdf</text>
+  <text x="10" y="192" class="sm">all saved into data/ on the Colab machine</text>
+</svg>
+<div>
+<pre><code>packages = {'pypdf': 'pypdf'}
+...
+for name in ['courses.json',
+             'faq.txt', 'policy.pdf']:
+    urllib.request.urlretrieve(
+        'https://raw.githubusercontent.com/…/data/'
+        + name, DATA / name)</code></pre>
+<div class="out">✅ ready. Files: courses.json, faq.txt, policy.pdf</div>
+<p>Same campus data as the earlier sessions, all fictional. The catalogue is JSON this time, so Challenge C can read it with one line.</p>
+</div></div>
+</div>
+
+<div class="cell">
+<span class="tag">Cell 0.2 · tools</span>
+<h3>Yesterday's tools, plus a tiny test helper</h3>
+<svg class="dg" viewBox="0 0 900 260" role="img" aria-label="Four CampusIQ tools and how check() prints a tick or cross">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="20" class="b">Tools from Sessions 2 to 5</text>
+  <rect x="10" y="32" width="410" height="46" rx="8" class="box"/><text x="22" y="52">search_course(name)</text><text x="22" y="68" class="sm">name or alias in courses.json → course dict, or {'error'}</text>
+  <rect x="10" y="86" width="410" height="46" rx="8" class="box"/><text x="22" y="106">check_eligibility(name, marks)</text><text x="22" y="122" class="sm">minimum comes from the catalogue, never from the caller</text>
+  <rect x="10" y="140" width="410" height="46" rx="8" class="box"/><text x="22" y="160">draft_ticket(category, description)</text><text x="22" y="176" class="sm">academic / technical, 1 to 500 chars → status pending_approval</text>
+  <rect x="10" y="194" width="410" height="46" rx="8" class="warn"/><text x="22" y="214">decide_ticket(draft, approved) <tspan class="b wt">🧑 human only</tspan></text><text x="22" y="230" class="sm">re-checks the draft, then rejected or simulated_created + DEMO id</text>
+
+  <text x="470" y="20" class="b">check(label, result, key, value)</text>
+  <rect x="470" y="32" width="150" height="120" rx="8" class="soft"/>
+  <text x="482" y="54" class="sm">label  "79 marks, 75%"</text>
+  <text x="482" y="78" class="sm">result  the dict</text>
+  <text x="482" y="102" class="sm">key  'eligible'</text>
+  <text x="482" y="126" class="sm">value  False (optional)</text>
+  <path d="M620 92 H646" class="ln" marker-end="url(#ar3)"/>
+  <polygon points="710,52 770,92 710,132 650,92" class="box"/><text x="710" y="88" text-anchor="middle" class="sm">key in result</text><text x="710" y="102" text-anchor="middle" class="sm">and == value?</text>
+  <path d="M770 92 H790 V58 H806" class="ln" marker-end="url(#ar3)"/><text x="786" y="72" text-anchor="end" class="sm">yes</text>
+  <path d="M770 92 H790 V128 H806" class="ln" marker-end="url(#ar3)"/><text x="786" y="122" text-anchor="end" class="sm">no</text>
+  <rect x="810" y="40" width="80" height="36" rx="6" class="good"/><text x="850" y="63" text-anchor="middle" class="b gt">✅ line</text>
+  <rect x="810" y="110" width="80" height="36" rx="6" class="bad"/><text x="850" y="133" text-anchor="middle" class="b bt">❌ line</text>
+  <rect x="470" y="170" width="420" height="70" rx="8" class="barbg"/>
+  <text x="482" y="194" class="sm">one printed line per test:</text>
+  <text x="482" y="218">✅ <tspan class="sm">label padded to 38 chars</tspan>  →  {'eligible': False, …}</text>
+</svg>
+<pre><code>def check(label, result, key, value=...):
+    ok = key in result and (value is ... or result[key] == value)
+    print('✅' if ok else '❌', f'{label:38}', '→', result)
+    return ok</code></pre>
+<div class="two">
+<div>
+<p><code>value=...</code> means "no value given". Then <code>check</code> only asks "does the key exist?", which is how the notebook tests for <code>'error'</code> without caring about the exact message.</p>
+</div>
+<div>
+<div class="out">✅ CampusIQ tools loaded: search_course, check_eligibility, draft_ticket, decide_ticket, check</div>
+<p><code>check</code> is a one-line test. In the local project the same idea is a <code>unittest</code> method in <code>tests/test_core.py</code>.</p>
+</div></div>
+<div class="say">"Look at check_eligibility: the minimum marks come from the catalogue, not from whoever calls the function. If the AI could pass in its own threshold, it could make anyone eligible. That's the idea for today: the rule lives in data."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1 · Pick one challenge</h2>
+<div class="cell">
+<span class="tag">Markdown · the menu</span>
+<h3>Four features, one shared pattern</h3>
+<svg class="dg" viewBox="0 0 900 270" role="img" aria-label="Each challenge mapped onto validate, look up, return with source">
+  <text x="10" y="22" class="sm">challenge</text>
+  <text x="200" y="22" class="sm">validate input</text>
+  <text x="420" y="22" class="sm">look up the rule in data</text>
+  <text x="660" y="22" class="sm">return dict with source</text>
+  <rect x="10" y="34" width="170" height="44" rx="8" class="good"/><text x="22" y="61" class="b">A · Scholarship</text>
+  <rect x="200" y="34" width="200" height="44" rx="6" class="box"/><text x="210" y="61" class="sm">2 ints, each 0 to 100</text>
+  <rect x="420" y="34" width="220" height="44" rx="6" class="box"/><text x="430" y="61" class="sm">80 marks and 75% (policy.pdf)</text>
+  <rect x="660" y="34" width="230" height="44" rx="6" class="soft"/><text x="670" y="61" class="sm">eligible, source: policy.pdf p.1</text>
+
+  <rect x="10" y="90" width="170" height="44" rx="8" class="box"/><text x="22" y="117" class="b">B · Exam FAQ</text>
+  <rect x="200" y="90" width="200" height="44" rx="6" class="box"/><text x="210" y="117" class="sm">question not empty</text>
+  <rect x="420" y="90" width="220" height="44" rx="6" class="box"/><text x="430" y="117" class="sm">best line in *.pdf, *.txt</text>
+  <rect x="660" y="90" width="230" height="44" rx="6" class="soft"/><text x="670" y="117" class="sm">answer, source: file + line</text>
+
+  <rect x="10" y="146" width="170" height="44" rx="8" class="box"/><text x="22" y="173" class="b">C · Recommender</text>
+  <rect x="200" y="146" width="200" height="44" rx="6" class="box"/><text x="210" y="173" class="sm">marks 0 to 100, interest set</text>
+  <rect x="420" y="146" width="220" height="44" rx="6" class="box"/><text x="430" y="173" class="sm">minimum + topics in courses.json</text>
+  <rect x="660" y="146" width="230" height="44" rx="6" class="soft"/><text x="670" y="173" class="sm">recommended, source: courses.json</text>
+
+  <rect x="10" y="202" width="170" height="44" rx="8" class="box"/><text x="22" y="229" class="b">D · Triage</text>
+  <rect x="200" y="202" width="200" height="44" rx="6" class="box"/><text x="210" y="229" class="sm">1 to 500 chars (draft_ticket)</text>
+  <rect x="420" y="202" width="220" height="44" rx="6" class="box"/><text x="430" y="229" class="sm">TECH word set → category</text>
+  <rect x="660" y="202" width="230" height="44" rx="6" class="warn"/><text x="670" y="229" class="sm">draft, status: pending_approval</text>
+  <text x="10" y="264" class="sm">Green row = reference solution, safest pick. D returns a draft, not an action: a human still has to approve it.</text>
+</svg>
+<p>There's no code in this cell. Read the table out loud and get each team to pick a letter and assign roles: Researcher, Coder, Tester, Presenter.</p>
+<div class="say">"Unsure? Pick A. You can still score full marks with A if your tests and demo are good. Whatever you build, it has to fit these three columns."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sa">A · Reference: scholarship</h2>
+<div class="cell">
+<span class="tag">Cell A · reference solution</span>
+<h3>Five lines that tick every rubric box</h3>
+<div class="two">
+<svg class="dg" viewBox="0 0 420 330" role="img" aria-label="Boundary grid: marks 79 or 80 against attendance 74 or 75">
+  <text x="10" y="20" class="sm">rule: marks ≥ 80 AND attendance ≥ 75</text>
+  <text x="190" y="48" text-anchor="middle" class="b">79 marks</text>
+  <text x="320" y="48" text-anchor="middle" class="b">80 marks</text>
+  <text x="80" y="96" text-anchor="end" class="b">75%</text>
+  <text x="80" y="166" text-anchor="end" class="b">74%</text>
+  <rect x="125" y="62" width="130" height="60" rx="8" class="bad"/><text x="190" y="88" text-anchor="middle" class="bt b">❌ False</text><text x="190" y="106" text-anchor="middle" class="sm">marks one below</text>
+  <rect x="260" y="62" width="130" height="60" rx="8" class="good"/><text x="325" y="88" text-anchor="middle" class="gt b">✅ True</text><text x="325" y="106" text-anchor="middle" class="sm">both exactly at line</text>
+  <rect x="125" y="132" width="130" height="60" rx="8" class="box"/><text x="190" y="158" text-anchor="middle" class="sm">False</text><text x="190" y="176" text-anchor="middle" class="sm">(not tested)</text>
+  <rect x="260" y="132" width="130" height="60" rx="8" class="bad"/><text x="325" y="158" text-anchor="middle" class="bt b">❌ False</text><text x="325" y="176" text-anchor="middle" class="sm">attendance one below</text>
+  <text x="10" y="226" class="b">Bad input never reaches the rule</text>
+  <rect x="10" y="238" width="190" height="34" rx="6" class="warn"/><text x="22" y="260">scholarship(120, 90)</text>
+  <rect x="210" y="238" width="200" height="34" rx="6" class="warn"/><text x="222" y="260">scholarship('80', 75)</text>
+  <path d="M105 272 V290" class="ln"/><path d="M310 272 V290" class="ln"/><path d="M105 290 H310" class="ln"/>
+  <rect x="80" y="298" width="260" height="28" rx="6" class="bad"/><text x="210" y="317" text-anchor="middle" class="sm">{'error': 'Both values must be integers…'}</text>
+</svg>
+<div>
+<p>Three jobs, three lines: <b>validate</b> (the <code>if</code>), apply the <b>rule</b> from <code>policy.pdf</code>, and <b>cite</b> where it came from.</p>
+<p><code>&gt;=</code> not <code>&gt;</code>: the policy says "minimum 80", so 80 itself passes. The 80/75 test is there to catch exactly that mistake.</p>
+</div></div>
+<pre><code>def scholarship(marks: int, attendance: int) -&gt; dict:
+    if any(type(x) is not int or not 0 &lt;= x &lt;= 100 for x in (marks, attendance)):
+        return {'error': 'Both values must be integers from 0 to 100'}
+    return {'eligible': marks &gt;= 80 and attendance &gt;= 75, 'source': 'policy.pdf p.1'}</code></pre>
+<div class="out"><span class="ok">✅</span> 80 marks, 75% (both exactly at the line) → {'eligible': True, 'source': 'policy.pdf p.1'}
+<span class="ok">✅</span> 79 marks, 75% (marks one below)        → {'eligible': False, 'source': 'policy.pdf p.1'}
+<span class="ok">✅</span> 80 marks, 74% (attendance one below)   → {'eligible': False, 'source': 'policy.pdf p.1'}
+<span class="ok">✅</span> 120 marks (impossible)                 → {'error': 'Both values must be integers from 0 to 100'}
+<span class="ok">✅</span> "80" as text                           → {'error': 'Both values must be integers from 0 to 100'}</div>
+<p>Every line is ✅ because each test checks for the <i>expected</i> answer. The two "not eligible" rows are passing tests: the function correctly said no.</p>
+<div class="say">"Why test 79 and 80, not 50 and 95? Bugs live at the line. If someone types &gt; instead of &gt;=, 95 still passes and 50 still fails. Only 80 exposes it. And we test each condition one below on its own, so we know both halves of the AND work."</div>
+<div class="note"><b>Ask the room:</b> why <code>type(x) is not int</code> instead of <code>isinstance</code>? Because in Python <code>True</code> is an int. <code>isinstance(True, int)</code> is True, so <code>scholarship(True, 90)</code> would slip through.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sb">B · Starter: exam FAQ</h2>
+<div class="cell">
+<span class="tag">Cell B · starter ✏️</span>
+<h3>Add a data file, and search finds it with no code change</h3>
+<svg class="dg" viewBox="0 0 900 230" role="img" aria-label="New exam_faq.txt file is loaded and searched by word overlap">
+  <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="20" class="sm">✏️ NEW_LINES → write_text</text>
+  <rect x="10" y="30" width="200" height="160" rx="10" class="soft"/>
+  <text x="24" y="54" class="b">data/</text>
+  <text x="24" y="80" class="sm">courses.json  (not searched)</text>
+  <text x="24" y="104">faq.txt</text>
+  <text x="24" y="128">policy.pdf</text>
+  <rect x="18" y="140" width="184" height="32" rx="6" class="good"/><text x="28" y="161">exam_faq.txt <tspan class="b gt">NEW</tspan></text>
+  <path d="M210 110 H246" class="ln" marker-end="url(#ar4)"/>
+  <rect x="250" y="70" width="180" height="80" rx="8" class="box"/><text x="340" y="96" text-anchor="middle">load_documents()</text><text x="340" y="116" text-anchor="middle" class="sm">glob *.pdf and *.txt</text><text x="340" y="134" text-anchor="middle" class="sm">each line → (source, text)</text>
+  <path d="M430 110 H466" class="ln" marker-end="url(#ar4)"/>
+  <rect x="470" y="70" width="180" height="80" rx="8" class="box"/><text x="560" y="96" text-anchor="middle">exam_faq(question)</text><text x="560" y="116" text-anchor="middle" class="sm">count shared words</text><text x="560" y="134" text-anchor="middle" class="sm">keep the top line</text>
+  <path d="M650 100 H676 V64 H696" class="ln" marker-end="url(#ar4)"/><text x="650" y="62" text-anchor="end" class="sm">≥1 shared</text>
+  <path d="M650 120 H676 V158 H696" class="ln" marker-end="url(#ar4)"/><text x="650" y="166" text-anchor="end" class="sm">0 shared</text>
+  <rect x="700" y="36" width="190" height="56" rx="8" class="good"/><text x="712" y="58" class="b gt">best line + source</text><text x="712" y="78" class="sm">'exam_faq.txt line 1'</text>
+  <rect x="700" y="130" width="190" height="56" rx="8" class="bad"/><text x="712" y="152" class="b bt">Insufficient evidence</text><text x="712" y="172" class="sm">source: None</text>
+  <text x="10" y="220" class="sm">Same keyword search as Session 2's offline mode. Empty question → {'error': 'Question required'} before any search.</text>
+</svg>
+<pre><code>NEW_LINES = """Exam timetable: Semester exams begin on 10 March.
+Re-evaluation: apply within 5 days of results."""   # ✏️
+(DATA / 'exam_faq.txt').write_text(NEW_LINES + '\n')
+
+def exam_faq(question: str) -&gt; dict:
+    if not question.strip(): return {'error': 'Question required'}
+    q = words(question)
+    hits = [d for d in sorted(load_documents(),
+            key=lambda d: len(q &amp; words(d[1])), reverse=True)
+            if q &amp; words(d[1])]
+    if not hits: return {'answer': 'Insufficient evidence in the sample documents.', 'source': None}
+    return {'answer': hits[0][1], 'source': hits[0][0]}</code></pre>
+<div class="two">
+<svg class="dg" viewBox="0 0 420 300" role="img" aria-label="Shared word counts for two test questions">
+  <text x="10" y="20" class="b">"When do semester exams begin?"</text>
+  <text x="10" y="40" class="sm">after stop words: { semester, exams, begin }</text>
+  <text x="10" y="66" class="sm">exam_faq.txt line 1</text><rect x="150" y="54" width="210" height="16" rx="4" class="barbg"/><rect x="150" y="54" width="180" height="16" rx="4" class="good"/><text x="370" y="67" class="b">3</text>
+  <text x="10" y="92" class="sm">faq.txt line 3</text><rect x="150" y="80" width="210" height="16" rx="4" class="barbg"/><rect x="150" y="80" width="60" height="16" rx="4" class="soft"/><text x="370" y="93" class="b">1</text>
+  <text x="10" y="114" class="sm">winner: exam_faq.txt line 1 (semester, exams, begin)</text>
+
+  <text x="10" y="152" class="b">"exam registration deadline"</text>
+  <text x="10" y="172" class="sm">{ exam, registration, deadline }</text>
+  <text x="10" y="198" class="sm">policy.pdf p.1</text><rect x="150" y="186" width="210" height="16" rx="4" class="barbg"/><rect x="150" y="186" width="120" height="16" rx="4" class="good"/><text x="370" y="199" class="b">2</text>
+  <text x="10" y="224" class="sm">exam_faq.txt line 1</text><rect x="150" y="212" width="210" height="16" rx="4" class="barbg"/><rect x="150" y="212" width="60" height="16" rx="4" class="soft"/><text x="370" y="225" class="b">1</text>
+
+  <text x="10" y="262" class="b">"Can I write it online?"</text>
+  <text x="10" y="282" class="sm">{ write, it, online } shares 0 words with every line</text>
+  <text x="10" y="298" class="sm bt">→ Insufficient evidence</text>
+</svg>
+<div>
+<p><code>words()</code> lowercases the text, splits it into words and removes stop words like <i>what, is, the, when, do</i>. Then <code>&amp;</code> keeps only the words that both sides share.</p>
+<p>The line with the most shared words wins. Zero shared words with every line means the honest answer: <b>insufficient evidence</b>, with <code>source: None</code>.</p>
+<p>Students edit only <code>NEW_LINES</code> (the ✏️). Everything else stays the same.</p>
+</div>
+</div>
+<div class="out"><span class="ok">✅</span> When do semester exams begin?          → {'answer': 'Exam timetable: Semester exams begin on 10 March.', 'source': 'exam_faq.txt line 1'}
+<span class="ok">✅</span> Exam registration deadline?            → {'answer': 'Exam registration closes 7 days before the examination.', 'source': 'policy.pdf p.1'}
+<span class="ok">✅</span> Can I write it online? (not in docs)     → {'answer': 'Insufficient evidence in the sample documents.', 'source': None}
+<span class="ok">✅</span> empty question                         → {'error': 'Question required'}</div>
+<p>The second answer comes from <code>policy.pdf</code>, a file the team never touched. The new lines and the old documents are searched together.</p>
+<div class="say">"We added a file. We didn't change a single line of the search function, and the new rule is found on the first try. That's why the rule lives in data: next semester, the exam office edits a text file, not your code."</div>
+<div class="note"><b>Try this live:</b> change the question to <code>'Can I write the exam online?'</code> and ask the room to predict the result first. It shares the word "exam" with "Exam timetable…" and "Exam registration…", so keyword search returns one of those lines as the "answer". Keyword overlap can't tell "mentions the topic" from "answers the question". Good limitation for the demo.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sc">C · Starter: course recommender</h2>
+<div class="cell">
+<span class="tag">Cell C · starter</span>
+<h3>Two filters, both must pass</h3>
+<svg class="dg" viewBox="0 0 900 250" role="img" aria-label="Course filter grid: minimum marks and interest match">
+  <text x="20" y="22" class="sm">courses.json</text>
+  <text x="250" y="22" class="sm">minimum</text>
+  <text x="330" y="22" class="sm">'python' in name + resources?</text>
+  <text x="535" y="22" class="sm">python, 72 marks</text>
+  <text x="675" y="22" class="sm">python, 52 marks</text>
+
+  <rect x="10" y="32" width="230" height="46" rx="6" class="box"/><text x="20" y="52">Artificial Intelligence</text><text x="20" y="68" class="sm">Python functions, NumPy, Linear algebra</text>
+  <rect x="250" y="32" width="70" height="46" rx="6" class="box"/><text x="285" y="60" text-anchor="middle" class="b">60</text>
+  <rect x="330" y="32" width="190" height="46" rx="6" class="good"/><text x="425" y="60" text-anchor="middle" class="gt b">✅ yes</text>
+  <rect x="530" y="32" width="130" height="46" rx="6" class="good"/><text x="595" y="60" text-anchor="middle" class="gt b">✅ pick</text>
+  <rect x="670" y="32" width="130" height="46" rx="6" class="bad"/><text x="735" y="54" text-anchor="middle" class="bt b">❌</text><text x="735" y="70" text-anchor="middle" class="sm">52 &lt; 60</text>
+
+  <rect x="10" y="86" width="230" height="46" rx="6" class="box"/><text x="20" y="106">Cloud Computing</text><text x="20" y="122" class="sm">Linux basics, Networking</text>
+  <rect x="250" y="86" width="70" height="46" rx="6" class="box"/><text x="285" y="114" text-anchor="middle" class="b">55</text>
+  <rect x="330" y="86" width="190" height="46" rx="6" class="bad"/><text x="425" y="114" text-anchor="middle" class="bt b">❌ no</text>
+  <rect x="530" y="86" width="130" height="46" rx="6" class="bad"/><text x="595" y="108" text-anchor="middle" class="bt b">❌</text><text x="595" y="124" text-anchor="middle" class="sm">no interest match</text>
+  <rect x="670" y="86" width="130" height="46" rx="6" class="bad"/><text x="735" y="108" text-anchor="middle" class="bt b">❌</text><text x="735" y="124" text-anchor="middle" class="sm">no interest match</text>
+
+  <rect x="10" y="140" width="230" height="46" rx="6" class="box"/><text x="20" y="160">Data Analytics</text><text x="20" y="176" class="sm">Python, Statistics</text>
+  <rect x="250" y="140" width="70" height="46" rx="6" class="box"/><text x="285" y="168" text-anchor="middle" class="b">50</text>
+  <rect x="330" y="140" width="190" height="46" rx="6" class="good"/><text x="425" y="168" text-anchor="middle" class="gt b">✅ yes</text>
+  <rect x="530" y="140" width="130" height="46" rx="6" class="good"/><text x="595" y="168" text-anchor="middle" class="gt b">✅ pick</text>
+  <rect x="670" y="140" width="130" height="46" rx="6" class="good"/><text x="735" y="168" text-anchor="middle" class="gt b">✅ pick</text>
+
+  <text x="425" y="214" text-anchor="end" class="b">recommended →</text>
+  <text x="595" y="214" text-anchor="middle" class="sm">AI, Data Analytics</text>
+  <text x="735" y="214" text-anchor="middle" class="sm">Data Analytics</text>
+  <text x="10" y="242" class="sm">"cooking", 90 → every interest check fails → [ ], an honest empty list. "python", 120 → error before any filtering.</text>
+</svg>
+<pre><code>picks = [c['name'] for c in courses
+         if marks &gt;= c['minimum']
+         and interest.casefold() in
+             (c['name'] + ' ' + ' '.join(c['resources'])).casefold()]
+return {'recommended': picks, 'source': 'courses.json'}</code></pre>
+<div class="two">
+<div>
+<p><code>casefold()</code> lowercases both sides, so "Python" in the data matches "python" typed by the student.</p>
+</div>
+<div>
+<div class="out"><span class="ok">✅</span> python, 72 marks                       → {'recommended': ['Artificial Intelligence', 'Data Analytics'], 'source': 'courses.json'}
+<span class="ok">✅</span> python, 52 marks                       → {'recommended': ['Data Analytics'], 'source': 'courses.json'}
+<span class="ok">✅</span> cooking, 90 (no match: must not invent) → {'recommended': [], 'source': 'courses.json'}
+<span class="ok">✅</span> python, 120 (impossible)               → {'error': 'Marks must be an integer from 0 to 100'}</div>
+</div></div>
+<div class="say">"The cooking test matters most. A chatbot asked 'recommend me a course on cooking' would happily invent one. Our function returns an empty list, and the app should say 'no match'. An empty answer is a correct answer."</div>
+<div class="note"><b>Boundary homework:</b> the notebook tests 72 and 52, but not the edges. Add <code>('python', 60)</code> (should include AI) and <code>('python', 59)</code> (should not). That's the at / just-below pair from Challenge A.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sd">D · Starter: support triage</h2>
+<div class="cell">
+<span class="tag">Cell D · starter</span>
+<h3>Code sorts it, code drafts it, a human decides</h3>
+<svg class="dg" viewBox="0 0 900 300" role="img" aria-label="Triage: keywords to category, draft ticket, human decision">
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="70" width="140" height="56" rx="8" class="warn"/><text x="80" y="94" text-anchor="middle">request</text><text x="80" y="112" text-anchor="middle" class="sm">"wifi not working"</text>
+  <path d="M150 98 H176" class="ln" marker-end="url(#ar5)"/>
+  <rect x="180" y="50" width="170" height="96" rx="8" class="soft"/>
+  <text x="265" y="72" text-anchor="middle" class="b">words ∩ TECH ?</text>
+  <text x="265" y="94" text-anchor="middle" class="sm">wifi · login · password</text>
+  <text x="265" y="112" text-anchor="middle" class="sm">portal · email · laptop</text>
+  <text x="265" y="134" text-anchor="middle" class="sm">split on spaces, lowercased</text>
+  <path d="M350 80 H366 V50 H386" class="ln" marker-end="url(#ar5)"/><text x="300" y="40" class="sm">any shared</text>
+  <path d="M350 116 H366 V146 H386" class="ln" marker-end="url(#ar5)"/><text x="356" y="166" class="sm">none</text>
+  <rect x="390" y="30" width="120" height="40" rx="6" class="box"/><text x="450" y="55" text-anchor="middle">technical</text>
+  <rect x="390" y="126" width="120" height="40" rx="6" class="box"/><text x="450" y="151" text-anchor="middle">academic</text>
+  <path d="M510 50 H526 V98 H546" class="ln"/><path d="M510 146 H526 V98" class="ln"/><path d="M526 98 H546" class="ln" marker-end="url(#ar5)"/>
+  <rect x="550" y="66" width="150" height="64" rx="8" class="box"/><text x="625" y="90" text-anchor="middle">draft_ticket()</text><text x="625" y="108" text-anchor="middle" class="sm">1 to 500 chars?</text><text x="625" y="122" text-anchor="middle" class="sm">from cell 0.2</text>
+  <path d="M625 130 V206" class="ln" marker-end="url(#ar5)"/><text x="633" y="170" class="sm">invalid</text>
+  <rect x="550" y="210" width="150" height="56" rx="8" class="bad"/><text x="625" y="234" text-anchor="middle" class="b bt">{'error'}</text><text x="625" y="252" text-anchor="middle" class="sm">empty or 600 chars</text>
+  <path d="M700 98 H726" class="ln" marker-end="url(#ar5)"/>
+  <rect x="730" y="66" width="160" height="64" rx="8" class="warn"/><text x="810" y="88" text-anchor="middle" class="sm">pending_approval</text><text x="810" y="108" text-anchor="middle" class="b">🧑 decide_ticket</text><text x="810" y="124" text-anchor="middle" class="sm">human only</text>
+  <path d="M770 130 V170" class="ln" marker-end="url(#ar5)"/><text x="766" y="156" text-anchor="end" class="sm">False</text>
+  <rect x="730" y="174" width="80" height="56" rx="8" class="bad"/><text x="770" y="198" text-anchor="middle" class="b bt">rejected</text><text x="770" y="216" text-anchor="middle" class="sm">no ticket id</text>
+  <rect x="820" y="174" width="70" height="56" rx="8" class="good"/><text x="855" y="198" text-anchor="middle" class="sm gt b">True</text><text x="855" y="216" text-anchor="middle" class="sm">DEMO-id</text>
+  <path d="M870 130 V170" class="ln" marker-end="url(#ar5)"/>
+  <text x="10" y="290" class="sm">The notebook tests the reject path. Approve gives status simulated_created: nothing real is ever submitted.</text>
+</svg>
+<pre><code>TECH = {'wifi', 'login', 'password', 'portal', 'email', 'laptop'}
+
+def triage(request: str) -&gt; dict:
+    words_in = set(request.lower().split())
+    category = 'technical' if words_in &amp; TECH else 'academic'
+    return draft_ticket(category, request)</code></pre>
+<div class="two">
+<div>
+<p>Triage has no validation of its own. It hands everything to <code>draft_ticket</code>, which already checks length and category. Reusing a checked tool beats writing the check twice.</p>
+</div>
+<div>
+<div class="out"><span class="ok">✅</span> wifi not working                       → {'category': 'technical', 'description': 'wifi not working', 'status': 'pending_approval'}
+<span class="ok">✅</span> marks not updated                      → {'category': 'academic', 'description': 'marks not updated', 'status': 'pending_approval'}
+<span class="ok">✅</span> empty request                          → {'error': 'Choose academic or technical; description must be 1-500 characters'}
+<span class="ok">✅</span> 600-character request                  → {'error': 'Choose academic or technical; description must be 1-500 characters'}
+<span class="ok">✅</span> human rejects → no ticket id           → {'status': 'rejected'}</div>
+</div></div>
+<div class="say">"The program sorts the request and writes the draft. It never files anything. A person presses approve. That's today's rule: the model suggests, the program checks, a human approves anything that changes the world."</div>
+<div class="note"><b>Limitation to find:</b> <code>split()</code> only splits on spaces, so <code>"wifi, not working"</code> gives the word <code>"wifi,"</code> with a comma, which isn't in TECH. Ask the room what category that gets. Stretch goal: let an LLM classify, then check its answer is exactly <code>academic</code> or <code>technical</code> before using it.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sf">✏️ Your feature</h2>
+<div class="cell">
+<span class="tag">Cell · template ✏️</span>
+<h3>Rename it, fill it, and write three more checks</h3>
+<svg class="dg" viewBox="0 0 900 210" role="img" aria-label="Feature template with one filled check and three to write">
+  <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="20" width="330" height="170" rx="10" class="soft"/>
+  <text x="24" y="44" class="b">my_feature(x)  ✏️ rename</text>
+  <rect x="24" y="58" width="302" height="30" rx="6" class="box"/><text x="36" y="78" class="sm">1. validate x → {'error': …} if bad</text>
+  <rect x="24" y="96" width="302" height="30" rx="6" class="box"/><text x="36" y="116" class="sm">2. look up the rule in your data file</text>
+  <rect x="24" y="134" width="302" height="40" rx="6" class="good"/><text x="36" y="152" class="sm">3. return {'result': …,</text><text x="36" y="166" class="sm">           'source': 'data file name + line/page'}</text>
+  <path d="M340 105 H386" class="ln" marker-end="url(#ar6)"/>
+  <text x="390" y="20" class="b">At least 4 checks</text>
+  <rect x="390" y="32" width="500" height="34" rx="6" class="good"/><text x="402" y="54">✅ happy path <tspan class="sm">  already in the cell</tspan></text>
+  <rect x="390" y="74" width="500" height="34" rx="6" class="box" stroke-dasharray="5 4"/><text x="402" y="96">⬜ at the boundary <tspan class="sm">  e.g. exactly 80</tspan></text>
+  <rect x="390" y="116" width="500" height="34" rx="6" class="box" stroke-dasharray="5 4"/><text x="402" y="138">⬜ just below the boundary <tspan class="sm">  e.g. 79</tspan></text>
+  <rect x="390" y="158" width="500" height="34" rx="6" class="box" stroke-dasharray="5 4"/><text x="402" y="180">⬜ bad input <tspan class="sm">  e.g. 120, "80", empty string → check(..., 'error')</tspan></text>
+</svg>
+<pre><code>def my_feature(x):                     # ✏️ rename and implement
+    return {'result': x, 'source': 'data file name + line/page'}
+
+check('happy path', my_feature(1), 'result')
+# check('at the boundary', ...)
+# check('just below the boundary', ...)
+# check('bad input', ..., 'error')</code></pre>
+<div class="out"><span class="ok">✅</span> happy path                             → {'result': 1, 'source': 'data file name + line/page'}</div>
+<p>The starter passes because it checks almost nothing. A green tick is only as good as the test behind it. The three commented lines are the real work.</p>
+<div class="say">"Tester, write these four checks first, before the coder is done. If you can't say what 'at the boundary' means for your feature, you don't understand the rule yet."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sr">Rubric · score yourself</h2>
+<div class="cell">
+<span class="tag">Cell · rubric ✏️</span>
+<h3>Four groups, 100 points, honest ticks</h3>
+<svg class="dg" viewBox="0 0 900 170" role="img" aria-label="Rubric weights 30, 25, 25, 20">
+  <rect x="10" y="20" width="264" height="56" rx="6" class="soft"/><text x="142" y="44" text-anchor="middle" class="b">Functionality · 30</text><text x="142" y="62" text-anchor="middle" class="sm">works, live, plugged in</text>
+  <rect x="278" y="20" width="220" height="56" rx="6" class="good"/><text x="388" y="44" text-anchor="middle" class="b">Grounding · 25</text><text x="388" y="62" text-anchor="middle" class="sm">cites source, rule in data</text>
+  <rect x="502" y="20" width="220" height="56" rx="6" class="warn"/><text x="612" y="44" text-anchor="middle" class="b">Safety &amp; testing · 25</text><text x="612" y="62" text-anchor="middle" class="sm">validation, edges, approval</text>
+  <rect x="726" y="20" width="164" height="56" rx="6" class="box"/><text x="808" y="44" text-anchor="middle" class="b">Design &amp; demo · 20</text><text x="808" y="62" text-anchor="middle" class="sm">flow, roles, limitation</text>
+  <text x="10" y="108" class="sm">each group: points × (ticked items ÷ items in the group)</text>
+  <rect x="10" y="118" width="880" height="20" rx="4" class="barbg"/><rect x="10" y="118" width="88" height="20" rx="4" class="barfg"/>
+  <text x="108" y="133" class="sm">starter: 1 of 3 Functionality items ticked → 30 × 1/3 = 10 → Estimated score: 10 / 100</text>
+  <text x="10" y="162" class="sm">Grounding and Safety together are half the marks. A feature with no source and no tests can lose 50 of 100.</text>
+</svg>
+<pre><code>RUBRIC = {   # ✏️ True / False
+    'Functionality (30)': {'Works for expected inputs': True, 'Works live in the demo': False, ...},
+    ...
+}
+points = int(group.split('(')[1].rstrip(')'))
+got = points * sum(items.values()) / len(items)</code></pre>
+<p><code>sum(items.values())</code> counts the <code>True</code> values, because <code>True</code> adds as 1. The points are read out of the group name itself, so the weights live in one place.</p>
+<div class="out">Functionality (30)        10.0  ✅ Works for expected inputs  ⬜ Works live in the demo  ⬜ Plugged into CampusIQ
+Grounding (25)             0.0  ⬜ Answer cites file/page/line  ⬜ Rule lives in data, not prompt  ⬜ Unknowns return "insufficient evidence"
+Safety &amp; testing (25)      0.0  ⬜ Input validation  ⬜ Boundary tests (at and below)  ⬜ Tests actually executed  ⬜ Approval before any action
+Design &amp; demo (20)         0.0  ⬜ Flow diagram shown  ⬜ Roles explained  ⬜ At least one limitation stated
+
+Estimated score: 10 / 100</div>
+<div class="widget"><div class="wt">Try it: rubric calculator</div><div data-widget="rubric"></div></div>
+<div class="say">"Look at Challenge A against this list: it validates, it cites policy.pdf, it tests at and below the line on both conditions. Five lines of code, and most of Grounding and Safety are already ticked. That's the bar."</div>
+<div class="note"><b>Demo script, 2 to 3 minutes:</b> what it does in one sentence · the flow drawn with today's boxes · one happy path and one edge case live · the check output · one thing it can't do. Ask every team the same question: "What happens if I type 120?"</div>
+</div>
+
+<h2>Quick answers for the room</h2>
+<details><summary>Do we need a Groq key for this session?</summary><p>No. All four challenges run fully offline. Nothing in this notebook calls an LLM, so a dead or rate-limited key can't sink a team.</p></details>
+<details><summary>Why return a dict instead of printing the answer?</summary><p>A dict can be read by the app, by tests and by an agent. The <code>'error'</code> key gives everyone one way to spot bad input, with no crash and no exception to catch.</p></details>
+<details><summary>Why not just write the rule in the prompt?</summary><p>A rule in a prompt is a suggestion the model might ignore or misread. A rule in a data file is checked by code, the same way every time, and the answer can say which file it came from. The rubric gives Grounding marks only when the rule lives in data.</p></details>
+<details><summary>Why doesn't exam_faq find anything in courses.json?</summary><p><code>load_documents()</code> only reads <code>*.pdf</code> and <code>*.txt</code>. The catalogue is JSON, which Challenge C reads directly.</p></details>
+<details><summary>Is the triage "AI"?</summary><p>No, it's a set of six keywords. That's on purpose: it's predictable and easy to test. The stretch goal adds an LLM, but its answer still has to pass the same two-value check.</p></details>
+<details><summary>Can the program approve its own ticket?</summary><p>No. <code>decide_ticket</code> is called only by the human, and it re-checks the draft before doing anything. Even when approved, it only simulates creation with a <code>DEMO-</code> id.</p></details>
+<p class="muted">Session 6 technical notes: <a href="../s06_mini_challenge/technical.html">technical.html</a> · Slides: <a href="../s06_mini_challenge/present.html">present.html</a></p>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

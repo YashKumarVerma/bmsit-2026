@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Notebook Walkthrough</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  main { max-width: 960px; }
+  .cell { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 18px 20px; margin: 22px 0; }
+  .cell > h3 { margin: 0 0 4px; }
+  .cell .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  svg.dg { width: 100%; height: auto; display: block; margin: 8px 0; }
+  .dg text { fill: var(--ink); font: 13px system-ui, sans-serif; }
+  .dg .sm { font-size: 11px; fill: var(--muted); }
+  .dg .b { font-weight: 700; }
+  .dg .box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+  .dg .soft { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg .good { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.5; }
+  .dg .bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; }
+  .dg .warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+  .dg .gt { fill: var(--good); } .dg .bt { fill: var(--bad); } .dg .wt { fill: var(--warn); } .dg .at { fill: var(--accent); }
+  .dg .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .dg .lna { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .dg .dash { stroke: var(--muted); stroke-dasharray: 4 4; fill: none; }
+  .dg .barbg { fill: var(--code-bg); }
+  .dg .barfg { fill: var(--accent); }
+  .out { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; margin: 8px 0; }
+  .out .ok { color: var(--good); } .out .no { color: var(--bad); }
+  .mini { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .mini a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); background: var(--surface); }
+  .mini a:hover { border-color: var(--accent); }
+  .btn { display: inline-block; background: var(--accent); color: var(--bg); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  h2 { scroll-margin-top: 52px; }
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">Day 1</a> / <a href="../s05_multi_agent/technical.html">Session 05</a> / Notebook walkthrough</nav>
+<div class="kicker">Session 05 · Student notebook explained</div>
+<h1>A multi-agent team, cell by cell</h1>
+<p class="lede">What every cell in <code>campusiq_s5_multi_agent_colab.ipynb</code> does, drawn as a picture, with the output students will see and what to say while it runs.</p>
+<p><a class="btn" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s5_multi_agent_colab.ipynb">▶ Open the notebook in Colab</a></p>
+
+<nav class="mini">
+  <a href="#big">Big picture</a><a href="#s0">0 Setup</a><a href="#s1">1 Roles</a><a href="#key">Groq key</a><a href="#s2">2 Run the team</a><a href="#s3">3 Human runs tests</a><a href="#s4">4 Your turn</a><a href="#wrap">Remember</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="big">The big picture</h2>
+<p>Three LLM calls, one after another, each with a different job. Each one only sees what the previous one wrote down. The agents only <b>propose</b>: text, code, tests. Nothing they write is run. At the end a human runs real tests and decides.</p>
+
+<svg class="dg" viewBox="0 0 900 290" role="img" aria-label="Requirement and facts go to research, then coding, then testing, then human review">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="22" class="b">AGENTS · propose (text only, nothing runs)</text>
+  <rect x="10" y="36" width="170" height="64" rx="8" class="warn"/><text x="95" y="62" text-anchor="middle">📋 Requirement</text><text x="95" y="82" text-anchor="middle" class="sm">+ catalogue facts</text>
+  <rect x="230" y="36" width="170" height="64" rx="8" class="box"/><text x="315" y="62" text-anchor="middle" class="b">🔎 Research agent</text><text x="315" y="82" text-anchor="middle" class="sm">call 1 · writes the spec</text>
+  <rect x="450" y="36" width="170" height="64" rx="8" class="box"/><text x="535" y="62" text-anchor="middle" class="b">💻 Coding agent</text><text x="535" y="82" text-anchor="middle" class="sm">call 2 · sees only the spec</text>
+  <rect x="670" y="36" width="220" height="64" rx="8" class="box"/><text x="780" y="62" text-anchor="middle" class="b">🧪 Testing agent</text><text x="780" y="82" text-anchor="middle" class="sm">call 3 · sees spec + code</text>
+  <path d="M180 68 H226" class="ln" marker-end="url(#ar)"/><path d="M400 68 H446" class="ln" marker-end="url(#ar)"/><path d="M620 68 H666" class="ln" marker-end="url(#ar)"/>
+  <text x="423" y="60" text-anchor="middle" class="sm">spec</text><text x="643" y="60" text-anchor="middle" class="sm">code</text>
+  <path d="M315 100 V128 H740 V104" class="dash" marker-end="url(#ar)"/><text x="528" y="122" text-anchor="middle" class="sm">the spec also goes straight to testing</text>
+  <text x="10" y="168" class="b">HUMAN · executes and signs off</text>
+  <rect x="560" y="182" width="330" height="64" rx="8" class="warn"/><text x="725" y="208" text-anchor="middle" class="b">status: human_review_required</text><text x="725" y="228" text-anchor="middle" class="sm">the pipeline cannot mark its own work done</text>
+  <path d="M780 100 V140 Q780 150 790 160 L790 178" class="ln" marker-end="url(#ar)"/>
+  <rect x="10" y="182" width="490" height="64" rx="8" class="good"/><text x="255" y="208" text-anchor="middle" class="b gt">👀 Human runs the tests (unittest)</text><text x="255" y="228" text-anchor="middle" class="sm">§3: Ran 4 tests · OK. Only then: accept, edit or reject.</text>
+  <path d="M560 214 H504" class="ln" marker-end="url(#ar)"/>
+  <text x="10" y="276" class="sm">Without a Groq key the notebook runs in scripted mode: the three agent boxes return fixed example text. The human part is real either way.</text>
+</svg>
+<div class="say">"Think of a college project team. One person reads the brief, one writes the code, one tests it. It works when each person hands over a clear document. It falls apart when the researcher sends a vague WhatsApp message and the coder guesses the rest. Agents fail the same way."</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0 · Setup</h2>
+
+<div class="cell">
+<span class="tag">Cell 0.1 · install + download</span>
+<h3>One library, one data file</h3>
+<div class="two">
+<svg class="dg" viewBox="0 0 420 220" role="img" aria-label="Colab installs langchain-groq if missing and downloads courses.json">
+  <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="10" width="400" height="200" rx="10" class="soft"/>
+  <text x="24" y="34" class="b">Google's computer (Colab VM)</text>
+  <rect x="24" y="48" width="372" height="34" rx="6" class="warn"/><text x="36" y="70">langchain-groq missing? → pip install</text>
+  <rect x="24" y="100" width="130" height="50" rx="8" class="box"/><text x="89" y="122" text-anchor="middle" class="b">GitHub repo</text><text x="89" y="140" text-anchor="middle" class="sm">s05 …/data/</text>
+  <path d="M154 125 H246" class="ln" marker-end="url(#ar1)"/><text x="200" y="118" text-anchor="middle" class="sm">urlretrieve</text>
+  <rect x="250" y="100" width="146" height="50" rx="8" class="good"/><text x="323" y="122" text-anchor="middle">📄 courses.json</text><text x="323" y="140" text-anchor="middle" class="sm">in data/</text>
+  <text x="24" y="178" class="sm">3 fictional courses: AI, Cloud Computing, Data Analytics.</text>
+  <text x="24" y="196" class="sm">No multi-agent framework is installed, on purpose.</text>
+</svg>
+<div>
+<pre><code>packages = {'langchain_groq':
+            'langchain-groq'}
+missing = [pip for mod, pip in packages.items()
+    if importlib.util.find_spec(mod) is None]
+...
+urllib.request.urlretrieve(
+    'https://raw.githubusercontent.com/.../data/' + name,
+    DATA / name)</code></pre>
+<div class="out">✅ ready. Files: courses.json</div>
+<p>The whole session needs one library. The "team" is plain Python passing strings between three LLM calls.</p>
+</div></div>
+<div class="say">"No CrewAI, no AutoGen, no LangGraph today. Those are names to look up later. Today you see what they do underneath: a few prompts and some string passing."</div>
+</div>
+
+<div class="cell">
+<span class="tag">Cell 0.2 · search_course</span>
+<h3>The facts every agent is given</h3>
+<svg class="dg" viewBox="0 0 900 250" role="img" aria-label="search_course matches a name or alias against the catalogue">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="30" width="150" height="50" rx="8" class="warn"/><text x="85" y="60" text-anchor="middle">search_course('AI')</text>
+  <rect x="10" y="150" width="150" height="50" rx="8" class="warn"/><text x="85" y="172" text-anchor="middle" class="sm">search_course(</text><text x="85" y="188" text-anchor="middle" class="sm">'Astrology')</text>
+  <path d="M160 55 H216" class="ln" marker-end="url(#ar2)"/><path d="M160 175 H216" class="ln" marker-end="url(#ar2)"/>
+  <rect x="220" y="14" width="400" height="200" rx="10" class="box"/>
+  <text x="234" y="36" class="b">courses.json · compare in lower case</text>
+  <rect x="234" y="48" width="372" height="44" rx="6" class="good"/><text x="246" y="68">Artificial Intelligence</text><text x="246" y="84" class="sm">aliases: <tspan class="gt b">AI</tspan>, AI elective</text>
+  <rect x="234" y="100" width="372" height="44" rx="6" class="soft"/><text x="246" y="120">Cloud Computing</text><text x="246" y="136" class="sm">aliases: cloud</text>
+  <rect x="234" y="152" width="372" height="44" rx="6" class="soft"/><text x="246" y="172">Data Analytics</text><text x="246" y="188" class="sm">aliases: analytics</text>
+  <path d="M620 70 H676" class="ln" marker-end="url(#ar2)"/><path d="M620 190 H676" class="ln" marker-end="url(#ar2)"/>
+  <rect x="680" y="30" width="210" height="96" rx="8" class="good"/><text x="692" y="52" class="b gt">match → whole record</text><text x="692" y="72" class="sm">minimum: 60</text><text x="692" y="88" class="sm">resources: Python functions,</text><text x="692" y="104" class="sm">NumPy, Linear algebra</text>
+  <rect x="680" y="160" width="210" height="50" rx="8" class="bad"/><text x="692" y="182" class="b bt">no match</text><text x="692" y="200" class="sm">{'error': 'Course not found'}</text>
+  <text x="10" y="240" class="sm">Exact match only: "AI" and "ai" both work, "Artificial Intel" does not. No guessing, no LLM.</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>def search_course(name: str) -&gt; dict:
+  for course in json.loads(...):
+    if name.strip().casefold() in [
+        x.casefold() for x in
+        [course['name'], *course['aliases']]]:
+      return course
+  return {'error': 'Course not found'}
+
+facts = search_course('AI')</code></pre>
+</div>
+<div>
+<div class="out">Facts every agent is given: {'name': 'Artificial Intelligence', 'aliases': ['AI', 'AI elective'], 'minimum': 60, 'resources': ['Python functions', 'NumPy', 'Linear algebra']}</div>
+<p><code>facts</code> is plain data from a file. It grounds the research agent: the spec should only contain things this dict says. This same function is what §3 tests for real.</p>
+</div></div>
+<div class="say">"This is the only source of truth in the room. If an agent later says the AI course needs 70 marks, we can check: the file says 60."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1 · Three roles = three prompts</h2>
+<div class="cell">
+<span class="tag">Cell 1</span>
+<h3>Each role only receives what it is handed</h3>
+<svg class="dg" viewBox="0 0 900 260" role="img" aria-label="Grid of which inputs each role receives">
+  <text x="10" y="22" class="sm">what goes into each prompt (read from the {placeholders} in ROLES)</text>
+  <text x="290" y="56" text-anchor="middle" class="b">requirement</text>
+  <text x="440" y="56" text-anchor="middle" class="b">facts</text>
+  <text x="590" y="56" text-anchor="middle" class="b">research output</text>
+  <text x="760" y="56" text-anchor="middle" class="b">coding output</text>
+  <text x="20" y="100" class="b">🔎 research</text>
+  <text x="20" y="156" class="b">💻 coding</text>
+  <text x="20" y="212" class="b">🧪 testing</text>
+  <rect x="220" y="76" width="140" height="38" rx="6" class="good"/><text x="290" y="100" text-anchor="middle" class="gt b">✔ gets it</text>
+  <rect x="370" y="76" width="140" height="38" rx="6" class="good"/><text x="440" y="100" text-anchor="middle" class="gt b">✔ gets it</text>
+  <rect x="520" y="76" width="140" height="38" rx="6" class="barbg"/><text x="590" y="100" text-anchor="middle" class="sm">not written yet</text>
+  <rect x="690" y="76" width="140" height="38" rx="6" class="barbg"/><text x="760" y="100" text-anchor="middle" class="sm">not written yet</text>
+  <rect x="220" y="132" width="140" height="38" rx="6" class="bad"/><text x="290" y="156" text-anchor="middle" class="bt b">✘ never sees</text>
+  <rect x="370" y="132" width="140" height="38" rx="6" class="bad"/><text x="440" y="156" text-anchor="middle" class="bt b">✘ never sees</text>
+  <rect x="520" y="132" width="140" height="38" rx="6" class="good"/><text x="590" y="156" text-anchor="middle" class="gt b">✔ gets it</text>
+  <rect x="690" y="132" width="140" height="38" rx="6" class="barbg"/><text x="760" y="156" text-anchor="middle" class="sm">its own output</text>
+  <rect x="220" y="188" width="140" height="38" rx="6" class="bad"/><text x="290" y="212" text-anchor="middle" class="bt b">✘ never sees</text>
+  <rect x="370" y="188" width="140" height="38" rx="6" class="bad"/><text x="440" y="212" text-anchor="middle" class="bt b">✘ never sees</text>
+  <rect x="520" y="188" width="140" height="38" rx="6" class="good"/><text x="590" y="212" text-anchor="middle" class="gt b">✔ gets it</text>
+  <rect x="690" y="188" width="140" height="38" rx="6" class="good"/><text x="760" y="212" text-anchor="middle" class="gt b">✔ gets it</text>
+  <text x="10" y="250" class="sm">Coding never sees the original requirement. If research left something out, coding cannot know it was there.</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>REQUIREMENT = 'Recommend learning resources
+               for a selected course'  # ✏️
+
+ROLES = {
+ 'research': 'Research agent: write acceptance
+   criteria and assumptions.
+   Requirement: {requirement}.
+   Sample facts: {facts}',
+ 'coding': 'Coding agent: propose Python code
+   only; do not execute.
+   Specification: {research}',
+ 'testing': 'Testing agent: propose tests,
+   do not claim execution.
+   Spec: {research}\nCode: {coding}',
+}</code></pre>
+<p class="muted">Prompts wrapped here to fit; in the notebook each is one line.</p>
+</div>
+<div>
+<div class="out">research  receives only: requirement, facts
+coding    receives only: research
+testing   receives only: research, coding</div>
+<p>A "role" is just a prompt plus the inputs it is allowed to see. The loop uses <code>re.findall(r'{(\w+)}', prompt)</code> to list the <code>{placeholders}</code>, so the printout is read straight from the prompts, not typed by hand.</p>
+<p>Two guard phrases matter: <b>"do not execute"</b> and <b>"do not claim execution"</b>. The agents write; they never run.</p>
+</div></div>
+<div class="say">"Shared context is not magic. It's strings we pass forward. We decide what each role sees. Here the coder is working only from the researcher's notes, like a teammate who missed the first meeting."</div>
+<div class="note"><b>Ask the room:</b> "What should the coder be allowed to see that it can't today?" A fair answer is the raw facts, so it can't drift from the catalogue. That's a design choice, and changing one placeholder changes it.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="key">🔑 Groq key (optional)</h2>
+<div class="cell">
+<span class="tag">Cell · key</span>
+<h3>Find a key, or switch to scripted mode</h3>
+<svg class="dg" viewBox="0 0 900 150" role="img" aria-label="Key lookup order and the two modes">
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="20" width="150" height="50" rx="8" class="box"/><text x="85" y="42" text-anchor="middle">1. env variable</text><text x="85" y="60" text-anchor="middle" class="sm">GROQ_API_KEY</text>
+  <rect x="190" y="20" width="150" height="50" rx="8" class="box"/><text x="265" y="42" text-anchor="middle">2. Colab 🔑 Secrets</text><text x="265" y="60" text-anchor="middle" class="sm">userdata.get</text>
+  <rect x="370" y="20" width="150" height="50" rx="8" class="box"/><text x="445" y="42" text-anchor="middle">3. paste it</text><text x="445" y="60" text-anchor="middle" class="sm">getpass (hidden)</text>
+  <path d="M160 45 H186" class="ln" marker-end="url(#ar5)"/><path d="M340 45 H366" class="ln" marker-end="url(#ar5)"/><path d="M520 45 H566" class="ln" marker-end="url(#ar5)"/>
+  <rect x="570" y="10" width="320" height="56" rx="8" class="good"/><text x="584" y="32" class="b gt">key found → real mode</text><text x="584" y="52" class="sm">pick a Llama model from Groq's live list</text>
+  <rect x="570" y="76" width="320" height="56" rx="8" class="warn"/><text x="584" y="98" class="b wt">no key → scripted mode</text><text x="584" y="118" class="sm">LLM_MODEL stays '' · everything still runs</text>
+  <text x="10" y="112" class="sm">Stops at the first place a key is found.</text>
+  <text x="10" y="130" class="sm">Free key: console.groq.com/keys (starts with gsk_).</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>LLM_MODEL = ''
+if key:
+    ...
+    LLM_MODEL = next(
+        (m for m in preferred if m in ids), ...)
+
+def llm():
+    return ChatGroq(model=LLM_MODEL,
+        api_key=key, temperature=0,
+        timeout=30, max_retries=1)</code></pre>
+</div>
+<div>
+<div class="out">⏭️ no key: LLM cells will skip. Everything else works.</div>
+<p>This is the output from our test run, which had no key. With a key, students see <code>✅ key works. Using model: …</code> instead. <code>llm()</code> only builds the client; no call is made until §2.</p>
+</div></div>
+<div class="note"><b>Rate limits:</b> one team run = 3 LLM calls. If 15 teams run at the same moment, that's 45 calls on the free tier, and some will hit limits. Stagger runs, or let some teams stay in scripted mode and review the scripted output.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2 · Run the team</h2>
+<div class="cell">
+<span class="tag">Cell 2</span>
+<h3>Scripted or real: same shape, same status</h3>
+<svg class="dg" viewBox="0 0 900 250" role="img" aria-label="run_team branches into scripted mode or three real LLM calls">
+  <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="100" width="150" height="50" rx="8" class="warn"/><text x="85" y="122" text-anchor="middle">run_team(</text><text x="85" y="140" text-anchor="middle" class="sm">REQUIREMENT)</text>
+  <path d="M160 125 H196" class="ln" marker-end="url(#ar6)"/>
+  <polygon points="270,85 340,125 270,165 200,125" class="soft"/><text x="270" y="122" text-anchor="middle">LLM_MODEL</text><text x="270" y="138" text-anchor="middle">set?</text>
+  <path d="M270 85 V45 H366" class="ln" marker-end="url(#ar6)"/><text x="280" y="66" class="sm">no</text>
+  <rect x="370" y="14" width="300" height="62" rx="8" class="warn"/><text x="384" y="36" class="b wt">scripted mode (our run)</text><text x="384" y="54" class="sm">return a fixed dict, each value starts</text><text x="384" y="68" class="sm">with "(scripted)" · 0 LLM calls · ₹0</text>
+  <path d="M270 165 V205 H366" class="ln" marker-end="url(#ar6)"/><text x="280" y="190" class="sm">yes</text>
+  <rect x="370" y="174" width="300" height="62" rx="8" class="good"/><text x="384" y="196" class="b gt">real mode</text><text x="384" y="214" class="sm">model.invoke × 3, one after another,</text><text x="384" y="228" class="sm">each answer pasted into the next prompt</text>
+  <path d="M670 45 H730 V112" class="ln"/><path d="M670 205 H730 V138" class="ln"/><path d="M730 125 H756" class="ln" marker-end="url(#ar6)"/>
+  <rect x="760" y="86" width="130" height="78" rx="8" class="box"/><text x="825" y="108" text-anchor="middle" class="b">same dict</text><text x="825" y="126" text-anchor="middle" class="sm">research · coding</text><text x="825" y="142" text-anchor="middle" class="sm">testing · status</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>model = llm()
+research = model.invoke(
+  ROLES['research'].format(
+    requirement=requirement,
+    facts=facts)).content
+coding = model.invoke(
+  ROLES['coding'].format(
+    research=research)).content
+testing = model.invoke(
+  ROLES['testing'].format(
+    research=research,
+    coding=coding)).content
+return {..., 'status':
+        'human_review_required'}</code></pre>
+<p>Line 2 waits for line 1. Line 3 waits for line 2. Nothing runs in parallel, which makes it slow but easy to debug: you can print each string.</p>
+</div>
+<div>
+<p>Scripted output from our run (no key). This is the real printout:</p>
+<div class="out">==================== RESEARCH AGENT ====================
+(scripted) Spec: use catalogue resources and reject unknown courses. Evidence: {'name': 'Artificial Intelligence', 'aliases': ['AI', 'AI elective'], 'minimum': 60, 'resources': ['Python functions', 'NumPy', 'Linear algebra']}
+
+==================== CODING AGENT ====================
+(scripted) def resources(name): c = search_course(name); return c.get("resources", c)
+
+==================== TESTING AGENT ====================
+(scripted) Cases: "AI" alias, unknown course, empty input. Tests not executed by this role.
+
+status: human_review_required</div>
+</div></div>
+
+<h3>Why three calls cost more than one</h3>
+<svg class="dg" viewBox="0 0 900 230" role="img" aria-label="Three sequential calls; input grows and waits add up">
+  <text x="10" y="20" class="sm">real mode, time runs left to right (widths are a sketch, not measured)</text>
+  <text x="10" y="58" class="b">call 1 · research</text>
+  <rect x="170" y="42" width="200" height="24" rx="4" class="soft"/><text x="180" y="59" class="sm">reads requirement + facts</text>
+  <text x="10" y="102" class="b">call 2 · coding</text>
+  <rect x="370" y="86" width="220" height="24" rx="4" class="soft"/><text x="380" y="103" class="sm">reads the research text</text>
+  <text x="10" y="146" class="b">call 3 · testing</text>
+  <rect x="590" y="130" width="300" height="24" rx="4" class="warn"/><text x="600" y="147" class="sm">reads research + coding (longest prompt)</text>
+  <path d="M370 66 V86" class="dash"/><path d="M590 110 V130" class="dash"/>
+  <path d="M170 176 H890" class="lna"/><path d="M170 170 V182" class="lna"/><path d="M890 170 V182" class="lna"/>
+  <text x="530" y="198" text-anchor="middle" class="b">total wait = call 1 + call 2 + call 3</text>
+  <text x="10" y="222" class="sm">More agents = more calls, more tokens, more waiting, and more places for one mistake to be copied forward.</text>
+</svg>
+<div class="say">"Read the coding line out loud. It defines a function called <code>resources</code> that returns the course's resources, or the whole error dict if the course isn't found. Is that what the spec asked for? 'Reject unknown courses' could mean raise an error, return None, or return a message. The coder picked one. Nobody checked."</div>
+<div class="note"><b>Scripted vs real:</b> with a key, each section prints up to 1,500 characters (<code>team[role][:1500]</code>) of real LLM text, and it changes from run to run. We did not run real mode for this page, so we have no real agent output to show. If you run it before class, save the output and read it aloud after each role: "Would you accept this? What's invented? What's missing?"</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3 · The human runs the tests</h2>
+<div class="cell">
+<span class="tag">Cell 3 · unittest</span>
+<h3>Suggested tests are not evidence. Executed tests are.</h3>
+<svg class="dg" viewBox="0 0 900 270" role="img" aria-label="Four real tests call search_course and all pass">
+  <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="10" y="20" class="b">SearchCourseTests</text>
+  <text x="420" y="20" class="sm">what search_course returned</text>
+  <text x="800" y="20" class="sm">result</text>
+  <rect x="10" y="32" width="300" height="44" rx="6" class="box"/><text x="22" y="52" class="b">test_alias</text><text x="22" y="68" class="sm">search_course('AI')['name']</text>
+  <rect x="10" y="88" width="300" height="44" rx="6" class="box"/><text x="22" y="108" class="b">test_case_insensitive</text><text x="22" y="124" class="sm">search_course('cLoUd')['name']</text>
+  <rect x="10" y="144" width="300" height="44" rx="6" class="box"/><text x="22" y="164" class="b">test_resources</text><text x="22" y="180" class="sm">'NumPy' in search_course('AI')['resources']</text>
+  <rect x="10" y="200" width="300" height="44" rx="6" class="box"/><text x="22" y="220" class="b">test_unknown</text><text x="22" y="236" class="sm">'error' in search_course('Astrology')</text>
+  <path d="M310 54 H366" class="ln" marker-end="url(#ar7)"/><path d="M310 110 H366" class="ln" marker-end="url(#ar7)"/><path d="M310 166 H366" class="ln" marker-end="url(#ar7)"/><path d="M310 222 H366" class="ln" marker-end="url(#ar7)"/>
+  <text x="380" y="58">'Artificial Intelligence'</text>
+  <text x="380" y="114">'Cloud Computing'</text>
+  <text x="380" y="170">[…, 'NumPy', …]</text>
+  <text x="380" y="226">{'error': 'Course not found'}</text>
+  <rect x="780" y="36" width="110" height="36" rx="6" class="good"/><text x="835" y="59" text-anchor="middle" class="gt b">ok</text>
+  <rect x="780" y="92" width="110" height="36" rx="6" class="good"/><text x="835" y="115" text-anchor="middle" class="gt b">ok</text>
+  <rect x="780" y="148" width="110" height="36" rx="6" class="good"/><text x="835" y="171" text-anchor="middle" class="gt b">ok</text>
+  <rect x="780" y="204" width="110" height="36" rx="6" class="good"/><text x="835" y="227" text-anchor="middle" class="gt b">ok</text>
+  <text x="10" y="264" class="sm">One normal case, one tricky-input case, one data check, one invalid input. Every claim is checked by running code.</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>class SearchCourseTests(unittest.TestCase):
+  def test_alias(self):
+    self.assertEqual(
+      search_course('AI')['name'],
+      'Artificial Intelligence')
+  def test_case_insensitive(self):
+    self.assertEqual(
+      search_course('cLoUd')['name'],
+      'Cloud Computing')
+  def test_unknown(self):
+    self.assertIn('error',
+      search_course('Astrology'))
+  def test_resources(self):
+    self.assertIn('NumPy',
+      search_course('AI')['resources'])
+
+unittest.main(argv=['x'], exit=False,
+              verbosity=2);</code></pre>
+<p><code>argv=['x'], exit=False</code> is the trick that lets <code>unittest</code> run inside a notebook without killing the kernel.</p>
+</div>
+<div>
+<div class="out">test_alias (__main__.SearchCourseTests.test_alias) ... <span class="ok">ok</span>
+test_case_insensitive (__main__.SearchCourseTests.test_case_insensitive) ... <span class="ok">ok</span>
+test_resources (__main__.SearchCourseTests.test_resources) ... <span class="ok">ok</span>
+test_unknown (__main__.SearchCourseTests.test_unknown) ... <span class="ok">ok</span>
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+<span class="ok">OK</span></div>
+<p>Notice the order: <code>test_resources</code> ran before <code>test_unknown</code>, though it is written after it. unittest runs test methods in alphabetical order, not the order you wrote them.</p>
+</div></div>
+<svg class="dg" viewBox="0 0 900 120" role="img" aria-label="Suggested test versus executed test">
+  <rect x="10" y="10" width="430" height="100" rx="8" class="warn"/>
+  <text x="24" y="34" class="b wt">Testing agent (§2): suggested</text>
+  <text x="24" y="56" class="sm">"Cases: "AI" alias, unknown course, empty input.</text>
+  <text x="24" y="72" class="sm">Tests not executed by this role."</text>
+  <text x="24" y="96">A list of ideas. Proves nothing.</text>
+  <rect x="460" y="10" width="430" height="100" rx="8" class="good"/>
+  <text x="474" y="34" class="b gt">Human (§3): executed</text>
+  <text x="474" y="56" class="sm">Ran 4 tests in 0.003s · OK</text>
+  <text x="474" y="96">Evidence. Took less time than reading this line.</text>
+</svg>
+<div class="say">"The testing agent said 'AI alias, unknown course, empty input'. That's a to-do list, not a result. Running four real tests took three milliseconds. There's no excuse to trust a test you haven't run."</div>
+<div class="note"><b>Why doesn't the testing agent run the tests itself?</b> It could, with a tool and a sandbox. Running code an LLM wrote, on your laptop, with no sandbox, can delete files or leak keys. So in this lab a human runs it.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4 · Your turn: run what the agent proposed</h2>
+<div class="cell">
+<span class="tag">Cell 4 · exercise ✏️</span>
+<h3>Turn the agent's idea into a test, then run it</h3>
+<svg class="dg" viewBox="0 0 900 230" role="img" aria-label="Copy a proposed test, run it, compare with what the agent assumed">
+  <defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="10" y="40" width="200" height="90" rx="8" class="warn"/><text x="24" y="62" class="b wt">🧪 agent's output</text><text x="24" y="82" class="sm">a test idea or test code</text><text x="24" y="98" class="sm">(scripted: "empty input")</text><text x="24" y="114" class="sm">(real: Python tests)</text>
+  <path d="M210 85 H256" class="ln" marker-end="url(#ar8)"/><text x="233" y="76" text-anchor="middle" class="sm">copy</text>
+  <rect x="260" y="40" width="220" height="90" rx="8" class="box"/><text x="274" y="62" class="b">AgentProposedTests</text><text x="274" y="82" class="sm">replace test_example</text><text x="274" y="98" class="sm">with the agent's test</text>
+  <text x="503" y="90" text-anchor="middle" class="sm">run</text>
+  <rect x="530" y="20" width="160" height="50" rx="8" class="good"/><text x="610" y="50" text-anchor="middle" class="gt b">ok</text>
+  <rect x="530" y="100" width="160" height="50" rx="8" class="bad"/><text x="610" y="122" text-anchor="middle" class="bt b">FAIL / ERROR</text><text x="610" y="140" text-anchor="middle" class="sm">read the message</text>
+  <path d="M480 85 Q505 45 526 45" class="ln"/><path d="M480 85 Q505 125 526 125" class="ln"/>
+  <path d="M690 45 H726" class="ln" marker-end="url(#ar8)"/><path d="M690 125 H726" class="ln" marker-end="url(#ar8)"/>
+  <rect x="730" y="20" width="160" height="50" rx="8" class="soft"/><text x="810" y="42" text-anchor="middle" class="sm">claim holds,</text><text x="810" y="58" text-anchor="middle" class="sm">for this input</text>
+  <rect x="730" y="100" width="160" height="50" rx="8" class="soft"/><text x="810" y="122" text-anchor="middle" class="sm">what did the agent</text><text x="810" y="138" text-anchor="middle" class="sm">assume that's false?</text>
+  <text x="10" y="186" class="sm">Common wrong assumptions to look for: a function name that doesn't exist, a mark or resource not in courses.json,</text>
+  <text x="10" y="204" class="sm">or a behaviour the spec never asked for (raise an error vs return a dict).</text>
+</svg>
+<div class="two">
+<div>
+<pre><code>class AgentProposedTests(unittest.TestCase):
+  def test_example(self):   # ✏️ replace
+    self.assertEqual(
+      search_course('analytics')['minimum'],
+      50)
+
+unittest.main(argv=['x'], exit=False,
+  verbosity=2,
+  defaultTest='AgentProposedTests');</code></pre>
+<p><code>defaultTest</code> runs only this new class, so the four tests from §3 don't print again.</p>
+</div>
+<div>
+<p>Output of the starter test, as shipped:</p>
+<div class="out">test_example (__main__.AgentProposedTests.test_example) ... <span class="ok">ok</span>
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+<span class="ok">OK</span></div>
+<p>The placeholder passes because <code>courses.json</code> says Data Analytics needs 50. Students replace it with the agent's test.</p>
+</div></div>
+<div class="note"><b>In scripted mode there is no test code to copy</b>, only the line "Cases: "AI" alias, unknown course, empty input." Ask students to write the "empty input" case themselves, for example <code>self.assertIn('error', search_course(''))</code>, and predict the result before running. Then point at the scripted coding line: it defines <code>resources()</code>, which the notebook never runs. A test that calls <code>resources('AI')</code> would fail with a <code>NameError</code> until someone pastes that code into a cell. That is the gap between "proposed" and "works".</div>
+<div class="say">"You are the reviewer now. Don't ask 'does it look right?'. Ask 'did I run it?'. If you can't make it fail on purpose, you don't know what it's testing."</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="wrap">What to remember</h2>
+<div class="grid">
+  <div class="card"><h3>Explicit hand-offs</h3><p>Multi-agent here = several role prompts. Each role knows only what it was handed. You design that.</p></div>
+  <div class="card"><h3>More agents, more cost</h3><p>Each role is one more call: more tokens, more waiting, more places for a mistake to be copied forward.</p></div>
+  <div class="card"><h3>Agents propose, humans run</h3><p>Status stays <code>human_review_required</code> until a person runs the tests and signs off.</p></div>
+</div>
+
+<h2>Quick answers for the room</h2>
+<details><summary>Are these three different AIs?</summary><p>No. Same model, three times, with three different prompts. A "role" is a prompt plus the inputs it is allowed to see (§1).</p></details>
+<details><summary>Do the agents talk to each other?</summary><p>Only through strings our code passes forward. Coding never sees the requirement; testing never sees the facts. Nothing is shared unless a placeholder puts it in the prompt.</p></details>
+<details><summary>Is more agents smarter?</summary><p>No. More agents = more calls, more cost, more hand-off errors. Use one well-written prompt for small tasks or chat replies. Split into roles when checking is a separate job from doing.</p></details>
+<details><summary>The testing agent said the tests pass. Can we trust it?</summary><p>It was told not to claim execution, and it can't run anything here. Suggested tests are ideas. Only the tests in §3 and §4 were executed.</p></details>
+<details><summary>What does this cost?</summary><p>₹0. Colab's free tier and Groq's free tier cover it. The limit is rate, not money: each team run is 3 calls, so stagger runs across teams.</p></details>
+<details><summary>Is this how CrewAI or AutoGen work?</summary><p>Same idea, more machinery: tools per role, sandboxed test runs, structured (JSON) hand-offs. This notebook shows the core without a framework so every step is visible.</p></details>
+<p class="muted">Session 5 technical notes: <a href="../s05_multi_agent/technical.html">technical.html</a> · Slides: <a href="../s05_multi_agent/present.html">present.html</a></p>
+</main>
+<script src="../assets/interactive.js"></script>
+</body>
+</html>

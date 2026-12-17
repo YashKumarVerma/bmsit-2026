@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 Colab Notebooks</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  main { max-width: 1100px; }
+  table.hub td { vertical-align: top; }
+  table.hub td:first-child { white-space: nowrap; font-weight: 700; }
+  .hub .flow { margin: 4px 0; gap: 4px; }
+  .hub .flow span { font-size: 13px; padding: 4px 8px; }
+  .hub .flow i { font-size: 14px; }
+  .open { display: inline-block; background: var(--accent); color: var(--bg); padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; margin: 2px 0; }
+  .guide { display: inline-block; border: 1px solid var(--accent); color: var(--accent); padding: 4px 11px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; margin: 2px 0; }
+  .key { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+  .key.no { background: var(--good-soft); color: var(--good); } .key.opt { background: var(--warn-soft); color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="index.html">Day 1</a> / Colab notebooks</nav>
+<div class="kicker">No install needed · runs in the browser · works on any Windows laptop</div>
+<h1>Day 1 in Google Colab</h1>
+<p class="lede">One notebook per session. Students open the link, sign in with Google, and run the cells top to bottom with Shift + Enter. The guide page explains every cell with a diagram: project it next to Colab.</p>
+
+<div class="table-wrap"><table class="hub">
+<tr><th>Session</th><th>Workflow (click a box)</th><th>Students do</th><th>Links</th></tr>
+
+<tr><td>S1 · 9:30<br>Coding agent</td>
+<td><div class="flow"><span data-d="A register() function that accepts anything: blank IDs, fake courses, aliases.">Starter code</span><i>›</i><span data-d="Four tests written <b>before</b> the fix. The starter passes 0 of 4.">Tests first</span><i>›</i><span data-d="A precise prompt: goal, limits, how the result is checked.">Prompt</span><i>›</i><span data-d="The LLM writes register(). It does not run it.">AI writes fix</span><i>›</i><span class="human" data-d="APPROVED = False until a human has read the code.">Human review</span><i>›</i><span class="hl" data-d="run_tests() decides. The reference solution passes 4 of 4.">Tests decide</span></div></td>
+<td>Find the bugs, write tests first, let an AI write the fix, review it, run the tests. <span class="key opt">key optional</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s1_coding_agent_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s1_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S2 · 10:00<br>RAG</td>
+<td><div class="flow"><span data-d="policy.pdf, courses.xlsx, faq.txt. Every line keeps a source label.">Load docs</span><i>›</i><span data-d="Keyword search fails on 'skip': zero shared words.">Keyword ✘</span><i>›</i><span data-d="500 characters, 80 overlap.">Chunk</span><i>›</i><span data-d="all-MiniLM-L6-v2: text → 384 numbers.">Embed</span><i>›</i><span data-d="FAISS top 3, keep cosine ≥ 0.375. 'skip' finds the attendance rule at 0.39.">Search</span><i>›</i><span data-d="Rules + question + evidence.">Prompt</span><i>›</i><span class="hl" data-d="Groq answers with a citation, or 'Insufficient evidence' with no LLM call.">Answer</span></div></td>
+<td>Build the full RAG pipeline: see keyword search fail, semantic search succeed, and the exact prompt. <span class="key opt">key optional</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_rag_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/rag_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S3 · 11:00<br>Agents</td>
+<td><div class="flow"><span data-d="search_course, check_eligibility, draft_ticket, decide_ticket: plain Python.">Tools</span><i>›</i><span data-d="The model sees name + typed arguments + docstring. decide_ticket is not on it.">Tool menu</span><i>›</i><span data-d="The model outputs a request: {name, args}. It cannot run code.">Model asks</span><i>›</i><span data-d="host() checks the menu and runs the function. Unknown tool → refused.">Host decides</span><i>›</i><span data-d="Loop until the model can answer (recursion_limit 12).">Loop</span><i>›</i><span class="human" data-d="Only a human calls decide_ticket. The agent can only draft.">Human approves</span></div></td>
+<td>Test tools at the edges, play the model, then watch a real agent pick tools and fail to approve its own ticket. <span class="key opt">key for §6–7</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s3_agents_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s3_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S4 · 12:00<br>App</td>
+<td><div class="flow"><span data-d="answer(), search_course(), support_workflow().">Building blocks</span><i>›</i><span data-d="The page picks which block runs. That's the whole architecture.">Router if/elif</span><i>›</i><span data-d="Every click reruns the script. Only session_state keeps the draft.">session_state</span><i>›</i><span data-d="Widgets version of app.py: page, inputs, Run, Approve, Reject.">Mini app</span><i>›</i><span class="human" data-d="Approve / Reject → decide_ticket. The AI never gets this button.">Approve</span></div></td>
+<td>Wire three workflows into one app, see why state must survive reruns, click through the mini app. Optional: real Streamlit. <span class="key no">no key</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s4_app_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s4_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S5 · 2:00<br>Multi-agent</td>
+<td><div class="flow"><span data-d="Requirement + catalogue facts.">Task</span><i>›</i><span data-d="Writes acceptance criteria. Sees: requirement, facts.">Research</span><i>›</i><span data-d="Proposes code. Sees: the spec only.">Coding</span><i>›</i><span data-d="Proposes tests. Sees: spec + code. Does not run them.">Testing</span><i>›</i><span class="human" data-d="A human runs unittest and signs off. Status is always human_review_required.">Human runs tests</span></div></td>
+<td>Run a three-role team, see what each role is handed, then actually run the tests the agents only proposed. <span class="key opt">key optional</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s5_multi_agent_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s5_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S6 · 3:00<br>Challenge</td>
+<td><div class="flow"><span data-d="A scholarship (reference) · B exam FAQ · C recommender · D triage.">Pick A–D</span><i>›</i><span data-d="The rule lives in a data file, not in a prompt.">Rule in data</span><i>›</i><span data-d="Validate input → look up rule → return dict with source.">Function</span><i>›</i><span data-d="Happy path, at the boundary, just below, bad input.">Test edges</span><i>›</i><span class="hl" data-d="Self-score: functionality 30, grounding 25, safety & testing 25, design & demo 20.">Rubric + demo</span></div></td>
+<td>Study the reference, pick a starter, build a feature with at least 4 edge checks, score it on the rubric. <span class="key no">no key</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s6_challenge_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s6_notebook_guide.html">Guide</a></td></tr>
+</table></div>
+
+<h2>Before class</h2>
+<ul>
+  <li><b>Open every Colab link once and Run all</b> (Runtime → Run all). First runs install libraries; S2 also downloads the embedding model (about a minute).</li>
+  <li><b>Groq key:</b> students who want the LLM cells get a free key at <a href="https://console.groq.com/keys">console.groq.com/keys</a> and add it in Colab's 🔑 Secrets as <code>GROQ_API_KEY</code>. One key per student or team; never share one key with the room.</li>
+  <li><b>Students edit a copy:</b> File → Save a copy in Drive keeps their changes. Without it, edits are lost when the tab closes.</li>
+  <li><b>Colab sessions time out</b> after about 90 minutes idle. If cells fail with <code>NameError</code>, run from the top again.</li>
+</ul>
+<p class="muted">Trainer-only demo notebook with hidden code: <code>notebooks/campusiq_day1_demos.ipynb</code>.</p>
+</main>
+<script src="assets/interactive.js"></script>
+</body>
+</html>

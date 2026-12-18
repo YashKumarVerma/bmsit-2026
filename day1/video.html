@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos From HTML</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  main { max-width: 900px; }
+  video { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #0f1220; }
+  ol li, ul li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="index.html">Colab notebooks</a> / Videos from HTML</nav>
+<div class="kicker">Code → frames → video · sound effects · narration · AI skills</div>
+<h1>Make videos with code</h1>
+<p class="lede">A video is just pictures shown 24 times a second. If code can draw a picture, code can make a video, and an AI agent can write that code for you.</p>
+
+<h2>Example: binary insertion sort, explained</h2>
+<video controls preload="metadata" src="assets/binary-sort-narrated.mp4"></video>
+<p class="muted">An AI agent made this from three prompts. Nothing was edited by hand. 1280×720, 24 fps, 4½ minutes.</p>
+
+<h2>How it was made</h2>
+<div class="flow"><span data-d="Prompt 1: draw the algorithm on an HTML canvas. Opening the page with ?f=120 draws frame 120.">Draw on canvas</span><i>›</i><span data-d="Headless Chrome screenshots every frame: 1,680 PNGs.">Screenshot frames</span><i>›</i><span data-d="ffmpeg stitches the PNGs at 24 fps into an MP4.">Stitch with ffmpeg</span><i>›</i><span data-d="Prompt 2: sound effects (tick per comparison, ding on insert), made from sine waves in plain Python.">Add SFX</span><i>›</i><span class="hl" data-d="On-device text-to-speech reads each caption. Each scene stretches to fit its narration.">Narrate</span></div>
+
+<ol>
+  <li><b>Draw one frame per number.</b> The page reads <code>?f=N</code> and draws frame N. Same input, same picture, every time. That's what makes it renderable.</li>
+  <li><b>Screenshot every frame</b> with headless Chrome:
+<pre><code>chrome --headless --window-size=1280,720 --screenshot=frames/0001.png "index.html?f=1"</code></pre></li>
+  <li><b>Stitch</b> the frames into a video:
+<pre><code>ffmpeg -framerate 24 -i frames/%04d.png -c:v libx264 -pix_fmt yuv420p video.mp4</code></pre></li>
+  <li><b>Sound effects without any library:</b> a "ding" is a sine wave that fades out.
+<pre><code>tone = [vol * exp(-decay * i / SR) * sin(2 * pi * freq * i / SR) for i in range(n)]</code></pre>
+    Pitch up = good news (ding, sweep). Short and high = a tick. A chord = intro and outro.</li>
+  <li><b>Narration on your own laptop</b>, free and offline:
+<pre><code># macOS
+say -v Samantha -o line1.aiff "Pick key 12. Where does it go?"
+
+# Windows (PowerShell)
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$s.SetOutputToWaveFile("line1.wav"); $s.Speak("Pick key 12. Where does it go?"); $s.Dispose()</code></pre></li>
+  <li><b>Mix and mux:</b> place each voice line and effect at its scene's start time, then <code>ffmpeg -i video.mp4 -i audio.wav -c:v copy -c:a aac out.mp4</code>.</li>
+</ol>
+
+<h2>What are skills?</h2>
+<p>A <b>skill</b> is a folder you give an AI agent: a <code>SKILL.md</code> with instructions, plus scripts, templates and examples. The agent reads only the one-line description up front, and loads the full skill when a task matches. It's how you teach an agent a craft once, instead of re-explaining it in every prompt.</p>
+<ul>
+  <li><b>Without a skill:</b> "make a video" gets you a slideshow: one card after another.</li>
+  <li><b>With a skill:</b> the agent follows a tested process: measure a reference clip, plan the beats, use a library of motion moves, render, and check its own output before you watch it.</li>
+  <li>Skills work in Claude Code, the Claude apps and the Claude API. A skill is just files, so you can read one, fork it, or write your own.</li>
+</ul>
+<pre><code>my-skill/
+  SKILL.md        <span class="c"># name, description, then the instructions</span>
+  scripts/        <span class="c"># code the agent runs</span>
+  templates/      <span class="c"># starting files it copies</span></code></pre>
+
+<h2>Video skills worth trying</h2>
+<ul>
+  <li><a href="https://github.com/feitangyuan/onetake"><b>onetake</b></a>: short product and launch films where each beat grows out of the last (no "next slide" cuts). One HTML file seeked by time, a motion library, rendered frame by frame with motion blur and synthesized sound. Free for non-commercial use (PolyForm Noncommercial).</li>
+  <li><a href="https://github.com/heygen-com/hyperframes"><b>HyperFrames</b></a>: "write HTML, render video, built for agents." Open source (Apache 2.0), with skills for animation, audio, captions and a CLI. <a href="https://hyperframes.heygen.com/quickstart">Quickstart</a> · <a href="https://hyperframes.heygen.com/showcase">Showcase</a>.</li>
+  <li><a href="https://github.com/anthropics/skills"><b>anthropics/skills</b></a>: official example skills (documents, spreadsheets, art, and how to write your own).</li>
+  <li><a href="https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview">Agent Skills docs</a>: how skills are structured and loaded.</li>
+</ul>
+
+<h2>Try it</h2>
+<p>Pick an algorithm from your syllabus (binary search, BFS, quicksort partition) and prompt an agent:</p>
+<pre><code>Draw &lt;algorithm&gt; on an HTML canvas. Opening the page with ?f=N must draw frame N.
+Show one step per scene with a caption. Then screenshot every frame with headless Chrome
+and stitch them at 24 fps with ffmpeg. Then add sound effects and narration of each caption.</code></pre>
+<p class="muted">Check the first 10 seconds before rendering everything: a full render can take 10+ minutes.</p>
+</main>
+<script src="assets/interactive.js"></script>
+</body>
+</html>

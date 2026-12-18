@@ -62,6 +62,11 @@
 <td><div class="flow"><span data-d="Token from @BotFather, stored in Colab Secrets as TG_TOKEN. The phone gets a reply.">Echo bot</span><i>›</i><span data-d="/ask runs this morning's RAG and replies with a citation.">/ask RAG</span><i>›</i><span data-d="/deadline DBMS 25-12. Python validates the date, not the LLM. Saved to deadlines.json.">Deadlines</span><i>›</i><span data-d="The bot pings every chat 'due tomorrow' on its own. /remindnow for the demo.">Reminders</span><i>›</i><span class="human" data-d="/announce drafts. Only CLASS_REP_ID can /approve.">Rep approves</span><i>›</i><span class="hl" data-d="Teams attack each other's bots: injection, bad dates, fake approvals. Then patch.">Break it</span></div></td>
 <td>Turn the RAG into a class-group bot on their phones: answers, deadlines, reminders, rep-approved announcements. Test offline with <code>simulate()</code> first. <span class="key opt">key optional</span></td>
 <td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s7_telegram_bot_colab.ipynb">▶ Colab</a></td></tr>
+
+<tr><td>S8 · Project<br>Deploy</td>
+<td><div class="flow"><span data-d="One file, space/app.py. The notebook imports it, the Space runs it: same code.">app.py</span><i>›</i><span data-d="answer() on a known, a paraphrase and an out-of-docs question.">Test offline</span><i>›</i><span data-d="launch(share=True): a gradio.live link on every phone. Dies with the Colab tab.">Share link</span><i>›</i><span data-d="HfApi: create_repo, add_space_secret(GROQ_API_KEY), upload_folder. Needs a WRITE token.">Push to Space</span><i>›</i><span data-d="Poll the build: BUILDING → RUNNING, or BUILD_ERROR → Logs tab.">Build</span><i>›</i><span class="hl" data-d="gradio_client calls the live URL: cited answer PASS, hostel fee → Insufficient evidence PASS.">Smoke test</span></div></td>
+<td>Deploy the Groq RAG assistant from Colab: instant share link, then a permanent Hugging Face Space that runs without Colab. Then break each other's apps. <span class="key opt">HF write token</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s8_deploy_colab.ipynb">▶ Colab</a></td></tr>
 </table></div>
 
 <h2>Before class</h2>

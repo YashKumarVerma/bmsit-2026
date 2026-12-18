@@ -38,6 +38,11 @@
 <td>Build the full RAG pipeline: see keyword search fail, semantic search succeed, and the exact prompt. <span class="key opt">key optional</span></td>
 <td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_rag_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/rag_notebook_guide.html">Guide</a></td></tr>
 
+<tr><td>S2+ · RAG<br>Real syllabus</td>
+<td><div class="flow"><span data-d="247 BMSIT scheme & syllabus PDFs, pre-extracted to one line per page.">Syllabus PDFs</span><i>›</i><span data-d="Pick batches. 800-char chunks, 120 overlap, each keeps batch/file/page.">Chunk</span><i>›</i><span data-d="all-MiniLM-L6-v2 on a T4 GPU (~1 min per batch).">Embed</span><i>›</i><span data-d="Course codes like BCS501 break embeddings: exact match first, then semantic.">Hybrid search</span><i>›</i><span data-d="openai/gpt-oss-20b on Groq, cites [batch/file p.N].">Answer</span><i>›</i><span class="hl" data-d="gr.ChatInterface + share=True: a public gradio.live link.">Gradio link</span></div></td>
+<td>The same RAG on the real BMSIT syllabus: hybrid search for course codes, cited answers, then a public chat link. Use a T4 GPU runtime. <span class="key opt">key optional</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_syllabus_rag_colab.ipynb">▶ Colab</a></td></tr>
+
 <tr><td>S3 · 11:00<br>Agents</td>
 <td><div class="flow"><span data-d="search_course, check_eligibility, draft_ticket, decide_ticket: plain Python.">Tools</span><i>›</i><span data-d="The model sees name + typed arguments + docstring. decide_ticket is not on it.">Tool menu</span><i>›</i><span data-d="The model outputs a request: {name, args}. It cannot run code.">Model asks</span><i>›</i><span data-d="host() checks the menu and runs the function. Unknown tool → refused.">Host decides</span><i>›</i><span data-d="Loop until the model can answer (recursion_limit 12).">Loop</span><i>›</i><span class="human" data-d="Only a human calls decide_ticket. The agent can only draft.">Human approves</span></div></td>
 <td>Test tools at the edges, play the model, then watch a real agent pick tools and fail to approve its own ticket. <span class="key opt">key for §6–7</span></td>

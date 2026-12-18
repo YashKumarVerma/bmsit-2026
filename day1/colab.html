@@ -57,6 +57,11 @@
 <td><div class="flow"><span data-d="A scholarship (reference) · B exam FAQ · C recommender · D triage.">Pick A–D</span><i>›</i><span data-d="The rule lives in a data file, not in a prompt.">Rule in data</span><i>›</i><span data-d="Validate input → look up rule → return dict with source.">Function</span><i>›</i><span data-d="Happy path, at the boundary, just below, bad input.">Test edges</span><i>›</i><span class="hl" data-d="Self-score: functionality 30, grounding 25, safety & testing 25, design & demo 20.">Rubric + demo</span></div></td>
 <td>Study the reference, pick a starter, build a feature with at least 4 edge checks, score it on the rubric. <span class="key no">no key</span></td>
 <td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s6_challenge_colab.ipynb">▶ Colab</a><br><a class="guide" href="notebooks/s6_notebook_guide.html">Guide</a></td></tr>
+
+<tr><td>S7 · Project<br>Telegram bot</td>
+<td><div class="flow"><span data-d="Token from @BotFather, stored in Colab Secrets as TG_TOKEN. The phone gets a reply.">Echo bot</span><i>›</i><span data-d="/ask runs this morning's RAG and replies with a citation.">/ask RAG</span><i>›</i><span data-d="/deadline DBMS 25-12. Python validates the date, not the LLM. Saved to deadlines.json.">Deadlines</span><i>›</i><span data-d="The bot pings every chat 'due tomorrow' on its own. /remindnow for the demo.">Reminders</span><i>›</i><span class="human" data-d="/announce drafts. Only CLASS_REP_ID can /approve.">Rep approves</span><i>›</i><span class="hl" data-d="Teams attack each other's bots: injection, bad dates, fake approvals. Then patch.">Break it</span></div></td>
+<td>Turn the RAG into a class-group bot on their phones: answers, deadlines, reminders, rep-approved announcements. Test offline with <code>simulate()</code> first. <span class="key opt">key optional</span></td>
+<td><a class="open" href="https://colab.research.google.com/github/YashKumarVerma/bmsit-2026/blob/main/day1/notebooks/campusiq_s7_telegram_bot_colab.ipynb">▶ Colab</a></td></tr>
 </table></div>
 
 <h2>Before class</h2>
